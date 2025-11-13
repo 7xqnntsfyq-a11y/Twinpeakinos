@@ -7,8 +7,10 @@ This is a fully functional AI-powered chat application that personalizes convers
 **Current Status**: Production-ready with complete frontend UI, backend API, streaming responses, and session management.
 
 **Recent Updates** (November 13, 2025):
-- Implemented complete chat interface with real-time streaming AI responses
+- Implemented 20-question MBTI personality test with balanced scoring across all dimensions
+- Built complete chat interface with real-time streaming AI responses
 - Added MBTI personality selector with 16 personality types
+- Implemented retake test functionality (from results screen and chat interface)
 - Implemented graceful session recovery after server restarts
 - Added comprehensive error handling and user feedback
 - Tested and verified all functionality end-to-end
@@ -98,6 +100,20 @@ Preferred communication style: Simple, everyday language.
 
 **Personality Types**: Support for all 16 MBTI types (INTJ, INTP, ENTJ, ENTP, INFJ, INFP, ENFJ, ENFP, ISTJ, ISFJ, ESTJ, ESFJ, ISTP, ISFP, ESTP, ESFP)
 
+**20-Question Personality Test** (shared/mbti-test.ts):
+- Comprehensive test covering all 4 MBTI dimensions (E/I, S/N, T/F, J/P)
+- 5 questions per dimension with balanced scoring
+- Each dimension has questions that score for both poles (e.g., some score for E, others for I)
+- Calculation algorithm produces accurate personality types based on answer patterns
+- Users can retake the test at any time from results screen or chat interface
+
+**Test Flow**:
+- New users see the test on first visit
+- Option to skip test and select type manually
+- Test results automatically applied to chat sessions
+- localStorage persistence for test completion and results
+- Retake functionality clears stored data and restarts from question 1
+
 **System Prompt Strategy**:
 - Each MBTI type has a dedicated system prompt that defines conversational characteristics
 - Prompts stored in server/mbti-prompts.ts as a type-safe Record
@@ -105,13 +121,16 @@ Preferred communication style: Simple, everyday language.
 
 **Conversation Personalization**:
 - Sessions can be created with or without an MBTI type
-- MBTI type can be changed mid-conversation
+- MBTI type can be changed mid-conversation via dropdown
 - System prompts dynamically applied based on selected personality type
+- Users can retake test to update their type at any time
 
 **Key Design Decisions**:
-- Separation of prompt definitions from core logic
+- Balanced question design prevents scoring bias toward any particular type
+- Separation of test logic (shared/mbti-test.ts) from UI (MBTITest component)
 - Type-safe prompt retrieval prevents runtime errors
-- Optional MBTI typing allows gradual user onboarding
+- Flexible user flow: test, skip, or manual selection
+- Retake functionality provides correction mechanism for mistyped users
 
 ## External Dependencies
 
