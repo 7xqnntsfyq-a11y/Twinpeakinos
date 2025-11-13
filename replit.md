@@ -1,0 +1,174 @@
+# MBTI Chat Application
+
+## Overview
+
+This is a fully functional AI-powered chat application that personalizes conversations based on Myers-Briggs Type Indicator (MBTI) personality types. The application uses OpenAI's API via Replit AI Integrations to generate responses tailored to each of the 16 MBTI personality types, creating a unique conversational experience for different personality profiles.
+
+**Current Status**: Production-ready with complete frontend UI, backend API, streaming responses, and session management.
+
+**Recent Updates** (November 13, 2025):
+- Implemented complete chat interface with real-time streaming AI responses
+- Added MBTI personality selector with 16 personality types
+- Implemented graceful session recovery after server restarts
+- Added comprehensive error handling and user feedback
+- Tested and verified all functionality end-to-end
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework**: React with TypeScript using Vite as the build tool
+
+**UI Component Library**: shadcn/ui (Radix UI primitives) with Tailwind CSS
+- Utilizes a comprehensive set of pre-built, accessible components
+- Material Design 3 inspired design system with custom theming
+- Responsive layout with mobile-first approach
+- Dark mode support through CSS variables
+
+**State Management**:
+- React Query (@tanstack/react-query) for server state management and API communication
+- Local React state (useState/useEffect) for UI-specific state
+- Browser localStorage for session persistence
+
+**Routing**: Wouter for lightweight client-side routing
+
+**Key Design Decisions**:
+- Component-based architecture with reusable UI elements
+- Type-safe development with TypeScript throughout
+- Centralized styling using Tailwind CSS utility classes
+- Path aliases (@/, @shared/) for cleaner imports
+
+### Backend Architecture
+
+**Runtime**: Node.js with Express.js framework
+
+**API Design**: RESTful endpoints
+- POST `/api/chat/session` - Create new chat sessions (optional MBTI type)
+- POST `/api/chat/message` - Send messages and receive streaming AI responses
+- GET `/api/chat/history/:sessionId` - Retrieve chat history for a session
+- DELETE `/api/chat/history/:sessionId` - Clear chat history for a session
+- Session-based conversation management with automatic session creation
+
+**Data Flow**:
+- Real-time streaming responses from OpenAI API to client via Server-Sent Events (SSE)
+- Immediate display of user messages on the frontend
+- Server-side validation using Zod schemas
+- Shared schema definitions between client and server
+- Graceful session recovery when backend restarts (detects 404, clears stale session, creates new one)
+
+**Key Design Decisions**:
+- Express middleware for request logging and JSON parsing
+- In-memory storage implementation (MemStorage class) for development
+- Modular route registration pattern
+- Raw body preservation for potential webhook integrations
+
+### Data Storage
+
+**Current Implementation**: In-memory storage (MemStorage class)
+- Session data stored in Map data structures
+- Ephemeral storage that resets on server restart
+- Suitable for development and production (with session recovery)
+- Frontend gracefully handles server restarts by detecting stale sessions
+
+**Schema Design** (shared/schema.ts):
+- Chat sessions with optional MBTI type association
+- Message history with role-based distinction (user/assistant)
+- Timestamp tracking for all entities
+- UUID-based identifiers
+- Complete Zod validation schemas for type safety
+
+**Storage Interface**:
+- `createSession(mbtiType?)` - Create new chat session
+- `getSession(sessionId)` - Retrieve session by ID
+- `addMessage(message)` - Add message to session
+- `getMessages(sessionId)` - Get all messages for session
+- `clearSession(sessionId)` - Clear all messages from session
+- `updateSessionMBTI(sessionId, mbtiType)` - Update session personality type
+
+**Key Design Decisions**:
+- Abstract storage interface (IStorage) allows easy swapping between in-memory and database implementations
+- Schema validation using Zod ensures type safety across the stack
+- Frontend implements session recovery logic to handle backend restarts gracefully
+
+### MBTI Personality System
+
+**Personality Types**: Support for all 16 MBTI types (INTJ, INTP, ENTJ, ENTP, INFJ, INFP, ENFJ, ENFP, ISTJ, ISFJ, ESTJ, ESFJ, ISTP, ISFP, ESTP, ESFP)
+
+**System Prompt Strategy**:
+- Each MBTI type has a dedicated system prompt that defines conversational characteristics
+- Prompts stored in server/mbti-prompts.ts as a type-safe Record
+- System prompts guide AI behavior to match personality traits
+
+**Conversation Personalization**:
+- Sessions can be created with or without an MBTI type
+- MBTI type can be changed mid-conversation
+- System prompts dynamically applied based on selected personality type
+
+**Key Design Decisions**:
+- Separation of prompt definitions from core logic
+- Type-safe prompt retrieval prevents runtime errors
+- Optional MBTI typing allows gradual user onboarding
+
+## External Dependencies
+
+### AI Integration
+
+**OpenAI API**:
+- Integration through Replit AI Integrations
+- Custom base URL configuration (AI_INTEGRATIONS_OPENAI_BASE_URL)
+- API key management via environment variables
+- Streaming response support for real-time chat experience
+
+### UI Framework Dependencies
+
+**Radix UI**: Complete suite of accessible, unstyled UI primitives
+- Dialog, Dropdown, Popover, Toast, Tooltip components
+- Form controls (Checkbox, Radio, Select, Switch, Slider)
+- Navigation components (Accordion, Tabs, Menu)
+
+**Tailwind CSS**: Utility-first CSS framework
+- Custom theme configuration with CSS variables
+- Design tokens for colors, spacing, typography
+- Responsive breakpoints and dark mode support
+
+**Lucide React**: Icon library for consistent iconography
+
+### Development Tools
+
+**Vite**: Fast development server and build tool
+- Hot Module Replacement (HMR)
+- TypeScript support
+- Replit-specific plugins for development experience
+
+**TypeScript**: Static type checking
+- Strict mode enabled
+- Path aliases configured
+- Shared types between client and server
+
+**Drizzle Kit**: Database migration and schema management tool
+- PostgreSQL schema generation
+- Type-safe database queries preparation
+
+### Third-Party Services
+
+**Neon Database** (@neondatabase/serverless): 
+- Serverless PostgreSQL provider
+- Configured but not yet activated
+- Connection pooling support
+
+**Replit Platform Services**:
+- Runtime error modal plugin
+- Cartographer plugin for code navigation
+- Development banner for environment awareness
+
+### Key Integration Decisions
+
+- Environment-based configuration for API keys and database URLs
+- Separation of development and production dependencies
+- Replit-specific tooling only loaded in development mode
+- Type definitions shared across client/server boundary
+- CSS-in-JS avoided in favor of utility classes for better performance

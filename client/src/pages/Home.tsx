@@ -69,6 +69,15 @@ export default function Home() {
     setIsLoading(true);
     setStreamingMessage('');
 
+    const tempUserMessage: ChatMessage = {
+      id: `temp-${Date.now()}`,
+      sessionId: sessionId || '',
+      role: 'user',
+      content: userMessage,
+      timestamp: Date.now(),
+    };
+    setMessages((prev) => [...prev, tempUserMessage]);
+
     try {
       const response = await fetch('/api/chat/message', {
         method: 'POST',
@@ -76,9 +85,9 @@ export default function Home() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          sessionId,
+          ...(sessionId && { sessionId }),
           message: userMessage,
-          mbtiType,
+          ...(mbtiType && { mbtiType }),
         }),
       });
 
