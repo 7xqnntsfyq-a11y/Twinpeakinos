@@ -5,9 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Trash2, Send, Bot, User as UserIcon, Sparkles } from 'lucide-react';
+import { Trash2, Send, Bot, User as UserIcon, Sparkles, RotateCcw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { mbtiTypes, type MBTIType, type ChatMessage } from '@shared/schema';
+import { MBTITest } from '@/components/MBTITest';
 
 export default function Home() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -16,6 +17,7 @@ export default function Home() {
   const [mbtiType, setMbtiType] = useState<MBTIType | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
   const [streamingMessage, setStreamingMessage] = useState('');
+  const [showTest, setShowTest] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -30,6 +32,7 @@ export default function Home() {
   useEffect(() => {
     const storedSessionId = localStorage.getItem('chatSessionId');
     const storedMbtiType = localStorage.getItem('chatMbtiType') as MBTIType | null;
+    const hasCompletedTest = localStorage.getItem('hasCompletedMBTITest');
     
     if (storedSessionId) {
       setSessionId(storedSessionId);
@@ -38,6 +41,10 @@ export default function Home() {
     
     if (storedMbtiType && mbtiTypes.includes(storedMbtiType)) {
       setMbtiType(storedMbtiType);
+    }
+    
+    if (!hasCompletedTest && !storedMbtiType) {
+      setShowTest(true);
     }
   }, []);
 
@@ -207,6 +214,34 @@ export default function Home() {
     }
   };
 
+  const handleTestComplete = (result: string) => {
+    const mbtiResult = result as MBTIType;
+    setMbtiType(mbtiResult);
+    setShowTest(false);
+    localStorage.setItem('chatMbtiType', mbtiResult);
+    localStorage.setItem('hasCompletedMBTITest', 'true');
+    toast({
+      title: 'Test Complete!',
+      description: `Your personality type is ${mbtiResult}. The AI will now adapt to your communication style.`,
+    });
+  };
+
+  const handleSkipTest = () => {
+    setShowTest(false);
+    localStorage.setItem('hasCompletedMBTITest', 'true');
+  };
+
+  const handleRetakeTest = () => {
+    localStorage.removeItem('hasCompletedMBTITest');
+    localStorage.removeItem('chatMbtiType');
+    setMbtiType(undefined);
+    setShowTest(true);
+  };
+
+  if (showTest) {
+    return <MBTITest onComplete={handleTestComplete} onSkip={handleSkipTest} onRetake={handleRetakeTest} />;
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="sticky top-0 z-10 border-b bg-background">
@@ -234,6 +269,15 @@ export default function Home() {
                   ))}
                 </SelectContent>
               </Select>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handleRetakeTest}
+                title="Retake MBTI Test"
+                data-testid="button-retake-test-header"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </Button>
               {messages.length > 0 && (
                 <Button
                   variant="outline"
