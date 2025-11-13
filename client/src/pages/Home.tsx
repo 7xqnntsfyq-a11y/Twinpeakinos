@@ -1,236 +1,347 @@
-import { useState } from 'react';
-import UploadZone from '@/components/UploadZone';
-import ProgressIndicator from '@/components/ProgressIndicator';
-import ExtractionSummary from '@/components/ExtractionSummary';
-import FileTree from '@/components/FileTree';
-import { FileNode } from '@/components/FileTreeItem';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Download, X } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Trash2, Send, Bot, User as UserIcon, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-
-// Mock data for demonstration - todo: remove mock functionality
-const mockExtractedFiles: FileNode[] = [
-  {
-    name: 'project-files',
-    type: 'folder',
-    path: 'project-files',
-    children: [
-      {
-        name: 'src',
-        type: 'folder',
-        path: 'project-files/src',
-        children: [
-          {
-            name: 'components',
-            type: 'folder',
-            path: 'project-files/src/components',
-            children: [
-              { name: 'Header.tsx', type: 'file', size: 2048, path: 'project-files/src/components/Header.tsx' },
-              { name: 'Footer.tsx', type: 'file', size: 1536, path: 'project-files/src/components/Footer.tsx' },
-              { name: 'Sidebar.tsx', type: 'file', size: 3200, path: 'project-files/src/components/Sidebar.tsx' },
-            ]
-          },
-          {
-            name: 'pages',
-            type: 'folder',
-            path: 'project-files/src/pages',
-            children: [
-              { name: 'Home.tsx', type: 'file', size: 4096, path: 'project-files/src/pages/Home.tsx' },
-              { name: 'About.tsx', type: 'file', size: 2500, path: 'project-files/src/pages/About.tsx' },
-            ]
-          },
-          { name: 'App.tsx', type: 'file', size: 5120, path: 'project-files/src/App.tsx' },
-          { name: 'index.tsx', type: 'file', size: 800, path: 'project-files/src/index.tsx' },
-        ]
-      },
-      {
-        name: 'public',
-        type: 'folder',
-        path: 'project-files/public',
-        children: [
-          { name: 'index.html', type: 'file', size: 1024, path: 'project-files/public/index.html' },
-          { name: 'favicon.ico', type: 'file', size: 512, path: 'project-files/public/favicon.ico' },
-        ]
-      },
-      { name: 'package.json', type: 'file', size: 2048, path: 'project-files/package.json' },
-      { name: 'README.md', type: 'file', size: 3500, path: 'project-files/README.md' },
-      { name: 'tsconfig.json', type: 'file', size: 1200, path: 'project-files/tsconfig.json' },
-    ]
-  }
-];
-
-function calculateStats(files: FileNode[]): { totalFiles: number; totalFolders: number; totalSize: number } {
-  let totalFiles = 0;
-  let totalFolders = 0;
-  let totalSize = 0;
-
-  function traverse(nodes: FileNode[]) {
-    for (const node of nodes) {
-      if (node.type === 'file') {
-        totalFiles++;
-        totalSize += node.size || 0;
-      } else {
-        totalFolders++;
-        if (node.children) {
-          traverse(node.children);
-        }
-      }
-    }
-  }
-
-  traverse(files);
-  return { totalFiles, totalFolders, totalSize };
-}
+import { mbtiTypes, type MBTIType, type ChatMessage } from '@shared/schema';
 
 export default function Home() {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [extractedFiles, setExtractedFiles] = useState<FileNode[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [mbtiType, setMbtiType] = useState<MBTIType | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState(false);
+  const [streamingMessage, setStreamingMessage] = useState('');
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  const handleFileSelect = (file: File) => {
-    console.log('File selected:', file.name);
-    setSelectedFile(file);
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, streamingMessage]);
+
+  useEffect(() => {
+    const storedSessionId = localStorage.getItem('chatSessionId');
+    const storedMbtiType = localStorage.getItem('chatMbtiType') as MBTIType | null;
     
-    // Mock extraction process - todo: remove mock functionality
-    setIsProcessing(true);
-    setProgress(0);
+    if (storedSessionId) {
+      setSessionId(storedSessionId);
+      loadChatHistory(storedSessionId);
+    }
     
-    const interval = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsProcessing(false);
-          setExtractedFiles(mockExtractedFiles);
-          toast({
-            title: "Extraction complete",
-            description: `Successfully extracted ${file.name}`,
-          });
-          return 100;
+    if (storedMbtiType && mbtiTypes.includes(storedMbtiType)) {
+      setMbtiType(storedMbtiType);
+    }
+  }, []);
+
+  const loadChatHistory = async (sid: string) => {
+    try {
+      const response = await fetch(`/api/chat/history/${sid}`);
+      if (response.ok) {
+        const session = await response.json();
+        setMessages(session.messages || []);
+        if (session.mbtiType) {
+          setMbtiType(session.mbtiType);
         }
-        return prev + 10;
+      } else if (response.status === 404) {
+        setSessionId(null);
+        setMessages([]);
+        localStorage.removeItem('chatSessionId');
+        console.log('Session not found, cleared stale session');
+      }
+    } catch (error) {
+      console.error('Failed to load chat history:', error);
+    }
+  };
+
+  const handleSendMessage = async () => {
+    if (!input.trim() || isLoading) return;
+
+    const userMessage = input.trim();
+    setInput('');
+    setIsLoading(true);
+    setStreamingMessage('');
+
+    try {
+      const response = await fetch('/api/chat/message', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          sessionId,
+          message: userMessage,
+          mbtiType,
+        }),
       });
-    }, 200);
+
+      if (response.status === 404) {
+        setSessionId(null);
+        setMessages([]);
+        localStorage.removeItem('chatSessionId');
+        
+        setInput(userMessage);
+        setIsLoading(false);
+        
+        toast({
+          title: 'Session Expired',
+          description: 'Starting a new chat session. Please send your message again.',
+        });
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error('Failed to send message');
+      }
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+
+      if (!reader) {
+        throw new Error('No response body');
+      }
+
+      let newSessionId = sessionId;
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const data = JSON.parse(line.slice(6));
+            
+            if (data.sessionId && !newSessionId) {
+              newSessionId = data.sessionId;
+              setSessionId(data.sessionId);
+              localStorage.setItem('chatSessionId', data.sessionId);
+            }
+
+            if (data.content) {
+              setStreamingMessage((prev) => prev + data.content);
+            }
+
+            if (data.done) {
+              await loadChatHistory(newSessionId!);
+              setStreamingMessage('');
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error sending message:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to send message. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleDownload = (path: string) => {
-    console.log('Download file:', path);
+  const handleClearHistory = async () => {
+    if (!sessionId) return;
+
+    try {
+      const response = await fetch(`/api/chat/history/${sessionId}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        setMessages([]);
+        setSessionId(null);
+        setStreamingMessage('');
+        localStorage.removeItem('chatSessionId');
+        toast({
+          title: 'Success',
+          description: 'Chat history cleared',
+        });
+      }
+    } catch (error) {
+      console.error('Error clearing history:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to clear history',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleMbtiChange = (value: string) => {
+    const newMbtiType = value as MBTIType;
+    setMbtiType(newMbtiType);
+    localStorage.setItem('chatMbtiType', newMbtiType);
+    
     toast({
-      title: "Download started",
-      description: `Downloading ${path}`,
+      title: 'Personality Updated',
+      description: `AI will now adapt to ${newMbtiType} communication style`,
     });
   };
 
-  const handleDownloadAll = () => {
-    console.log('Download all files');
-    toast({
-      title: "Download started",
-      description: "Creating ZIP archive of all files...",
-    });
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
   };
-
-  const handleClear = () => {
-    setSelectedFile(null);
-    setExtractedFiles([]);
-    setProgress(0);
-    setIsProcessing(false);
-  };
-
-  const stats = extractedFiles.length > 0 ? calculateStats(extractedFiles) : null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background flex flex-col">
       <header className="sticky top-0 z-10 border-b bg-background">
-        <div className="max-w-6xl mx-auto px-6 py-4">
-          <h1 className="text-2xl font-semibold" data-testid="text-app-title">ZIP Extractor</h1>
-          <p className="text-sm text-muted-foreground mt-1" data-testid="text-app-description">
-            Upload and extract ZIP files with ease
-          </p>
+        <div className="max-w-4xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="text-app-title">
+                <Sparkles className="w-6 h-6" />
+                AI Assistant
+              </h1>
+              <p className="text-sm text-muted-foreground mt-1" data-testid="text-app-description">
+                Chat with an AI that adapts to your personality
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Select value={mbtiType} onValueChange={handleMbtiChange}>
+                <SelectTrigger className="w-32" data-testid="select-mbti">
+                  <SelectValue placeholder="MBTI Type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {mbtiTypes.map((type) => (
+                    <SelectItem key={type} value={type} data-testid={`select-mbti-${type}`}>
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {messages.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={handleClearHistory}
+                  data-testid="button-clear-history"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="mb-8">
-          <UploadZone onFileSelect={handleFileSelect} isProcessing={isProcessing} />
-          
-          {selectedFile && isProcessing && (
-            <div className="mt-6">
-              <ProgressIndicator fileName={selectedFile.name} progress={progress} />
-            </div>
-          )}
-        </div>
-
-        {extractedFiles.length > 0 && stats && (
-          <div className="space-y-6">
-            <ExtractionSummary
-              totalFiles={stats.totalFiles}
-              totalFolders={stats.totalFolders}
-              totalSize={stats.totalSize}
-            />
-
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <h2 className="text-xl font-semibold" data-testid="text-extracted-files-title">
-                Extracted Files
-              </h2>
-              <div className="flex gap-3">
-                <Button onClick={handleDownloadAll} data-testid="button-download-all">
-                  <Download className="w-4 h-4 mr-2" />
-                  Download All
-                </Button>
-                <Button variant="outline" onClick={handleClear} data-testid="button-clear">
-                  <X className="w-4 h-4 mr-2" />
-                  Clear
-                </Button>
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+        <Card className="h-full flex flex-col">
+          <ScrollArea className="flex-1 p-4" style={{ height: 'calc(100vh - 280px)' }}>
+            {messages.length === 0 && !streamingMessage && (
+              <div className="flex flex-col items-center justify-center h-full text-center">
+                <Bot className="w-16 h-16 text-muted-foreground mb-4" data-testid="icon-empty-chat" />
+                <h3 className="text-lg font-medium mb-2" data-testid="text-empty-chat-title">
+                  Start a conversation
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-md" data-testid="text-empty-chat-description">
+                  {mbtiType
+                    ? `Chat with an AI assistant adapted to ${mbtiType} personality type`
+                    : 'Select your MBTI type for a personalized experience'}
+                </p>
               </div>
+            )}
+
+            <div className="space-y-4">
+              {messages.map((message) => (
+                <div
+                  key={message.id}
+                  className={`flex gap-3 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  data-testid={`message-${message.role}-${message.id}`}
+                >
+                  {message.role === 'assistant' && (
+                    <div className="flex-shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                        <Bot className="w-5 h-5 text-primary-foreground" />
+                      </div>
+                    </div>
+                  )}
+                  <div
+                    className={`max-w-[80%] rounded-md px-4 py-2 ${
+                      message.role === 'user'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted'
+                    }`}
+                  >
+                    <p className="text-sm whitespace-pre-wrap" data-testid={`text-message-content-${message.id}`}>
+                      {message.content}
+                    </p>
+                  </div>
+                  {message.role === 'user' && (
+                    <div className="flex-shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center">
+                        <UserIcon className="w-5 h-5 text-accent-foreground" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {streamingMessage && (
+                <div className="flex gap-3 justify-start" data-testid="message-streaming">
+                  <div className="flex-shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                      <Bot className="w-5 h-5 text-primary-foreground" />
+                    </div>
+                  </div>
+                  <div className="max-w-[80%] rounded-md px-4 py-2 bg-muted">
+                    <p className="text-sm whitespace-pre-wrap" data-testid="text-streaming-content">
+                      {streamingMessage}
+                    </p>
+                  </div>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
             </div>
+          </ScrollArea>
 
-            <FileTree files={extractedFiles} onDownload={handleDownload} />
-          </div>
-        )}
-
-        {extractedFiles.length === 0 && !isProcessing && (
-          <div className="flex flex-col items-center justify-center min-h-96 text-center">
-            <CloudArrowUp className="w-16 h-16 text-muted-foreground mb-4" data-testid="icon-empty-state" />
-            <h3 className="text-lg font-medium mb-2" data-testid="text-empty-state-title">
-              No files extracted yet
-            </h3>
-            <p className="text-sm text-muted-foreground max-w-md" data-testid="text-empty-state-description">
-              Upload a ZIP file to get started. The files will be extracted and displayed here.
-            </p>
-          </div>
-        )}
+          <CardContent className="p-4 border-t">
+            <div className="flex gap-2">
+              <Textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={mbtiType ? `Message AI (adapted to ${mbtiType})...` : 'Message AI...'}
+                className="resize-none"
+                rows={2}
+                disabled={isLoading}
+                data-testid="input-message"
+              />
+              <Button
+                onClick={handleSendMessage}
+                disabled={!input.trim() || isLoading}
+                size="icon"
+                className="h-auto"
+                data-testid="button-send"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
+            {mbtiType && (
+              <div className="mt-2">
+                <Badge variant="secondary" data-testid="badge-active-mbti">
+                  Active: {mbtiType}
+                </Badge>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </main>
-
-      <footer className="mt-12 pt-6 border-t">
-        <div className="max-w-6xl mx-auto px-6 pb-8">
-          <h3 className="text-sm font-medium mb-3" data-testid="text-supported-formats-title">
-            Supported Formats
-          </h3>
-          <p className="text-sm text-muted-foreground" data-testid="text-supported-formats">
-            .zip files (up to 50MB)
-          </p>
-        </div>
-      </footer>
     </div>
-  );
-}
-
-function CloudArrowUp({ className }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={1.5}
-      stroke="currentColor"
-      className={className}
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"
-      />
-    </svg>
   );
 }
