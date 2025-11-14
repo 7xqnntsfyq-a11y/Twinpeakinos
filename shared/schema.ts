@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pgTable, varchar, text, bigint, pgEnum, timestamp, jsonb, index } from "drizzle-orm/pg-core";
+import { pgTable, varchar, text, bigint, pgEnum, timestamp, jsonb, index, boolean, integer } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 
@@ -23,6 +23,21 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Payment methods table for storing Stripe payment methods
+export const paymentMethods = pgTable("payment_methods", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  stripePaymentMethodId: varchar("stripe_payment_method_id").notNull().unique(),
+  type: varchar("type"),
+  last4: varchar("last4"),
+  brand: varchar("brand"),
+  expMonth: integer("exp_month"),
+  expYear: integer("exp_year"),
+  isDefault: boolean("is_default").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()),
 });
 
 export const mbtiTypes = [
@@ -68,6 +83,14 @@ export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
 
 export const usersRelations = relations(users, ({ many }) => ({
   chatSessions: many(chatSessions),
+  paymentMethods: many(paymentMethods),
+}));
+
+export const paymentMethodsRelations = relations(paymentMethods, ({ one }) => ({
+  user: one(users, {
+    fields: [paymentMethods.userId],
+    references: [users.id],
+  }),
 }));
 
 export type ChatSession = typeof chatSessions.$inferSelect & {
@@ -108,3 +131,17 @@ export const insertUserSchema = createInsertSchema(users).omit({
   updatedAt: true,
 });
 export type UpsertUser = z.infer<typeof insertUserSchema>;
+
+// Payment method types and schemas
+export type PaymentMethod = typeof paymentMethods.$inferSelect;
+export type InsertPaymentMethod = typeof paymentMethods.$inferInsert;
+
+export const insertPaymentMethodSchema = createInsertSchema(paymentMethods).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const selectPaymentMethodSchema = createInsertSchema(paymentMethods);
+
+export type CreatePaymentMethod = z.infer<typeof insertPaymentMethodSchema>;
