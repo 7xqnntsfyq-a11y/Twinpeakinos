@@ -1,5 +1,6 @@
-import { type ChatSession, type ChatMessage, type InsertChatMessage, type MBTIType } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { type ChatSession, type ChatMessage, type InsertChatMessage, type MBTIType, chatSessions, chatMessages } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   createSession(mbtiType?: MBTIType): Promise<ChatSession>;
@@ -10,67 +11,72 @@ export interface IStorage {
   updateSessionMBTI(sessionId: string, mbtiType: MBTIType): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private sessions: Map<string, ChatSession>;
-  private messages: Map<string, ChatMessage>;
-
-  constructor() {
-    this.sessions = new Map();
-    this.messages = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async createSession(mbtiType?: MBTIType): Promise<ChatSession> {
-    const id = randomUUID();
-    const session: ChatSession = {
-      id,
-      mbtiType,
-      createdAt: Date.now(),
+    const [session] = await db
+      .insert(chatSessions)
+      .values({ mbtiType: mbtiType || null })
+      .returning();
+    
+    return {
+      ...session,
       messages: [],
     };
-    this.sessions.set(id, session);
-    return session;
   }
 
   async getSession(sessionId: string): Promise<ChatSession | undefined> {
-    return this.sessions.get(sessionId);
+    const [session] = await db
+      .select()
+      .from(chatSessions)
+      .where(eq(chatSessions.id, sessionId));
+    
+    if (!session) {
+      return undefined;
+    }
+
+    const messages = await db
+      .select()
+      .from(chatMessages)
+      .where(eq(chatMessages.sessionId, sessionId))
+      .orderBy(chatMessages.timestamp);
+
+    return {
+      ...session,
+      messages,
+    };
   }
 
   async addMessage(insertMessage: InsertChatMessage): Promise<ChatMessage> {
-    const id = randomUUID();
-    const message: ChatMessage = {
-      ...insertMessage,
-      id,
-      timestamp: Date.now(),
-    };
-    this.messages.set(id, message);
-    
-    const session = await this.getSession(insertMessage.sessionId);
-    if (session) {
-      session.messages.push(message);
-    }
+    const [message] = await db
+      .insert(chatMessages)
+      .values(insertMessage)
+      .returning();
     
     return message;
   }
 
   async getMessages(sessionId: string): Promise<ChatMessage[]> {
-    const session = await this.getSession(sessionId);
-    return session?.messages || [];
+    const messages = await db
+      .select()
+      .from(chatMessages)
+      .where(eq(chatMessages.sessionId, sessionId))
+      .orderBy(chatMessages.timestamp);
+    
+    return messages;
   }
 
   async clearSession(sessionId: string): Promise<void> {
-    const session = await this.getSession(sessionId);
-    if (session) {
-      session.messages.forEach(msg => this.messages.delete(msg.id));
-      session.messages = [];
-    }
+    await db
+      .delete(chatMessages)
+      .where(eq(chatMessages.sessionId, sessionId));
   }
 
   async updateSessionMBTI(sessionId: string, mbtiType: MBTIType): Promise<void> {
-    const session = await this.getSession(sessionId);
-    if (session) {
-      session.mbtiType = mbtiType;
-    }
+    await db
+      .update(chatSessions)
+      .set({ mbtiType })
+      .where(eq(chatSessions.id, sessionId));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

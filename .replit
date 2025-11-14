@@ -19,10 +19,6 @@ localPort = 40915
 externalPort = 3002
 
 [[ports]]
-localPort = 44733
-externalPort = 3001
-
-[[ports]]
 localPort = 46701
 externalPort = 3000
 
@@ -51,7 +47,7 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = ["javascript_openai_ai_integrations:1.0.0"]
+integrations = ["javascript_openai_ai_integrations:1.0.0", "javascript_database:1.0.0"]
 
 [objectStorage]
 defaultBucketID = "replit-objstore-08e0845a-a82b-499e-a5b1-66b7c94d0a0a"

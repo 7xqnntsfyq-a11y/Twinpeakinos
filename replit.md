@@ -7,6 +7,14 @@ Twinpeakin_os is an AI-powered chat platform that adapts communication style bas
 **Current Status**: Phase 1 Complete - Branding, landing page, and terms acceptance implemented. Production-ready chat functionality with MBTI test and personalized AI responses.
 
 **Recent Updates** (November 14, 2025):
+- **Phase 2 Navigation & UX Improvements**:
+  - Implemented Shadcn sidebar navigation with client-side routing (Wouter Link)
+  - Created 5 navigation pages: Chat, Profile, Memory, Research, Settings
+  - Fixed text overflow in chat messages with break-words wrapping for long URLs/tokens
+  - Chat state persists across navigation via backend session storage and localStorage sessionId
+  - Added placeholder pages for upcoming features (Settings, Profile, Memory, Research)
+  - Removed duplicate header from chat page (unified layout in App.tsx)
+  
 - **Phase 1 Branding & Landing Page**:
   - Rebranded application to "Twinpeakin_os by Connor Belanger"
   - Implemented spiritual/meditation-inspired design with radial gradient background (gold/yellow center → green → teal edges)

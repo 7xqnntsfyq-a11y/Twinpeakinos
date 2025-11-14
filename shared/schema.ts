@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { pgTable, varchar, text, bigint, pgEnum } from "drizzle-orm/pg-core";
+import { relations, sql } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
 
 export const mbtiTypes = [
   "INTJ", "INTP", "ENTJ", "ENTP",
@@ -9,34 +12,53 @@ export const mbtiTypes = [
 
 export type MBTIType = typeof mbtiTypes[number];
 
-export const messageRoleSchema = z.enum(["user", "assistant"]);
-export type MessageRole = z.infer<typeof messageRoleSchema>;
+export const messageRoleEnum = pgEnum("message_role", ["user", "assistant"]);
 
-export const chatMessageSchema = z.object({
-  id: z.string(),
-  sessionId: z.string(),
-  role: messageRoleSchema,
-  content: z.string(),
-  timestamp: z.number(),
+export const chatSessions = pgTable("chat_sessions", {
+  id: varchar("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  mbtiType: varchar("mbti_type", { length: 4 }),
+  createdAt: bigint("created_at", { mode: "number" }).$defaultFn(() => Date.now()),
 });
 
-export type ChatMessage = z.infer<typeof chatMessageSchema>;
+export const chatMessages = pgTable("chat_messages", {
+  id: varchar("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  sessionId: varchar("session_id").notNull().references(() => chatSessions.id, { onDelete: "cascade" }),
+  role: messageRoleEnum("role").notNull(),
+  content: text("content").notNull(),
+  timestamp: bigint("timestamp", { mode: "number" }).$defaultFn(() => Date.now()),
+});
 
-export const insertChatMessageSchema = chatMessageSchema.omit({
+export const chatSessionsRelations = relations(chatSessions, ({ many }) => ({
+  messages: many(chatMessages),
+}));
+
+export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
+  session: one(chatSessions, {
+    fields: [chatMessages.sessionId],
+    references: [chatSessions.id],
+  }),
+}));
+
+export type ChatSession = typeof chatSessions.$inferSelect & {
+  messages?: ChatMessage[];
+};
+export type InsertChatSession = typeof chatSessions.$inferInsert;
+
+export type ChatMessage = typeof chatMessages.$inferSelect;
+export type InsertChatMessage = typeof chatMessages.$inferInsert;
+
+export const insertChatSessionSchema = createInsertSchema(chatSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
   timestamp: true,
 });
 
-export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
-
-export const chatSessionSchema = z.object({
-  id: z.string(),
-  mbtiType: z.enum(mbtiTypes).optional(),
-  createdAt: z.number(),
-  messages: z.array(chatMessageSchema),
-});
-
-export type ChatSession = z.infer<typeof chatSessionSchema>;
+export const messageRoleSchema = z.enum(["user", "assistant"]);
+export type MessageRole = z.infer<typeof messageRoleSchema>;
 
 export const sendMessageSchema = z.object({
   sessionId: z.string().optional(),
