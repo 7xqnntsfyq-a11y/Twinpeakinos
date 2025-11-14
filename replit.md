@@ -4,27 +4,9 @@
 
 Twinpeakin_os is an AI-powered chat platform that adapts communication style based on Myers-Briggs Type Indicator (MBTI) personality types. The application uses OpenAI's API via Replit AI Integrations to generate responses tailored to each of the 16 MBTI personality types, creating a unique conversational experience for different personality profiles. The platform is expanding beyond simple chat to include user profiles, persistent chat history, persona customization, and psychological insights.
 
-**Current Status**: Phase 1 Complete - Branding, landing page, and terms acceptance implemented. Production-ready chat functionality with MBTI test and personalized AI responses. File attachment icon added to chat interface.
+**Current Status**: Phase 1 Complete - Branding, landing page, and terms acceptance implemented. Production-ready chat functionality with MBTI test and personalized AI responses.
 
 **Recent Updates** (November 14, 2025):
-- **MBTI Research Library** (Research Page):
-  - Implemented comprehensive personality psychology research library
-  - 10 curated academic articles about MBTI covering 6 categories
-  - Categories: MBTI Validity & Reliability, Personality Theory, Career & Workplace, Relationships & Communication, Cognitive Functions, Type Development
-  - Features: category filtering, real-time search (title/author/summary), article cards with summaries and key findings
-  - External links to original research sources where available
-  - Blue/black theme styling consistent with app design
-  - Fully functional and tested with E2E validation
-  
-- **Dropbox File Attachment Integration**:
-  - Added full Dropbox Chooser SDK integration for file selection
-  - Users can click Paperclip icon to browse and select files from their Dropbox
-  - Supports multiple file selection with direct download links
-  - Selected files display below chat input with file name, size, and remove buttons
-  - Uses Dropbox Chooser API (requires VITE_DROPBOX_APP_KEY environment variable)
-  - Error handling for missing SDK or app key configuration
-  - Ready to extend: file links can be sent with chat messages in future updates
-  
 - **Complete Blue & Black Theme Redesign**:
   - Converted entire app from gold/green/teal spiritual theme to professional blue and black
   - Updated all CSS variables in both light and dark modes to use blue color palette

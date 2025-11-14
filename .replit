@@ -15,36 +15,16 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 37673
-externalPort = 3003
-
-[[ports]]
-localPort = 40343
-externalPort = 5000
-
-[[ports]]
 localPort = 40915
 externalPort = 3002
-
-[[ports]]
-localPort = 41563
-externalPort = 4200
 
 [[ports]]
 localPort = 43355
 externalPort = 3001
 
 [[ports]]
-localPort = 46245
-externalPort = 5173
-
-[[ports]]
 localPort = 46701
 externalPort = 3000
-
-[[ports]]
-localPort = 46741
-externalPort = 6000
 
 [env]
 PORT = "5000"
@@ -71,16 +51,7 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = ["javascript_openai_ai_integrations:1.0.0", "javascript_database:1.0.0", "javascript_stripe:1.0.0", "javascript_log_in_with_replit:1.0.0"]
+integrations = ["javascript_openai_ai_integrations:1.0.0", "javascript_database:1.0.0"]
 
 [objectStorage]
 defaultBucketID = "replit-objstore-08e0845a-a82b-499e-a5b1-66b7c94d0a0a"
-
-[rules]
-
-[rules.formatter]
-
-[rules.formatter.fileExtensions]
-
-[rules.formatter.fileExtensions.".json"]
-id = "module:web/languageServer:typescript-language-server"

@@ -1,4 +1,14 @@
-import { type ChatSession, type ChatMessage, type InsertChatMessage, type MBTIType, chatSessions, chatMessages } from "@shared/schema";
+import { 
+  type ChatSession, 
+  type ChatMessage, 
+  type InsertChatMessage, 
+  type MBTIType,
+  type User,
+  type UpsertUser,
+  chatSessions, 
+  chatMessages,
+  users
+} from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
@@ -9,9 +19,8 @@ export interface IStorage {
   getMessages(sessionId: string): Promise<ChatMessage[]>;
   clearSession(sessionId: string): Promise<void>;
   updateSessionMBTI(sessionId: string, mbtiType: MBTIType): Promise<void>;
-  incrementMessageCount(sessionId: string): Promise<void>;
-  resetDailyMessageCount(sessionId: string): Promise<void>;
-  upgradeToPremium(sessionId: string, email: string, stripeCustomerId: string, stripePaymentId: string): Promise<void>;
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -81,60 +90,32 @@ export class DatabaseStorage implements IStorage {
       .where(eq(chatSessions.id, sessionId));
   }
 
-  async incrementMessageCount(sessionId: string): Promise<void> {
-    const [session] = await db
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db
       .select()
-      .from(chatSessions)
-      .where(eq(chatSessions.id, sessionId));
+      .from(users)
+      .where(eq(users.id, id));
     
-    if (!session) return;
-
-    const now = Date.now();
-    const oneDayMs = 24 * 60 * 60 * 1000;
-    const lastReset = session.lastResetDate || session.createdAt || now;
-    const shouldReset = now - lastReset > oneDayMs;
-
-    if (shouldReset) {
-      await db
-        .update(chatSessions)
-        .set({ 
-          messageCount: 1,
-          lastResetDate: now
-        })
-        .where(eq(chatSessions.id, sessionId));
-    } else {
-      await db
-        .update(chatSessions)
-        .set({ messageCount: session.messageCount + 1 })
-        .where(eq(chatSessions.id, sessionId));
-    }
+    return user;
   }
 
-  async resetDailyMessageCount(sessionId: string): Promise<void> {
-    await db
-      .update(chatSessions)
-      .set({ 
-        messageCount: 0,
-        lastResetDate: Date.now()
+  async upsertUser(user: UpsertUser): Promise<User> {
+    const [upsertedUser] = await db
+      .insert(users)
+      .values({
+        ...user,
+        updatedAt: Date.now(),
       })
-      .where(eq(chatSessions.id, sessionId));
-  }
-
-  async upgradeToPremium(
-    sessionId: string, 
-    email: string, 
-    stripeCustomerId: string, 
-    stripePaymentId: string
-  ): Promise<void> {
-    await db
-      .update(chatSessions)
-      .set({ 
-        isPremium: true,
-        email,
-        stripeCustomerId,
-        stripePaymentId
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...user,
+          updatedAt: Date.now(),
+        },
       })
-      .where(eq(chatSessions.id, sessionId));
+      .returning();
+    
+    return upsertedUser;
   }
 }
 
