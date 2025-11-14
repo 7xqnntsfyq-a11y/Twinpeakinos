@@ -325,13 +325,13 @@ export default function Home() {
                     </div>
                   )}
                   <div
-                    className={`max-w-[80%] rounded-md px-4 py-2 ${
+                    className={`max-w-[80%] rounded-md px-4 py-2 break-words ${
                       message.role === 'user'
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-muted'
                     }`}
                   >
-                    <p className="text-sm whitespace-pre-wrap" data-testid={`text-message-content-${message.id}`}>
+                    <p className="text-sm whitespace-pre-wrap break-words" data-testid={`text-message-content-${message.id}`}>
                       {message.content}
                     </p>
                   </div>
@@ -352,8 +352,8 @@ export default function Home() {
                       <Bot className="w-5 h-5 text-primary-foreground" />
                     </div>
                   </div>
-                  <div className="max-w-[80%] rounded-md px-4 py-2 bg-muted">
-                    <p className="text-sm whitespace-pre-wrap" data-testid="text-streaming-content">
+                  <div className="max-w-[80%] rounded-md px-4 py-2 bg-muted break-words">
+                    <p className="text-sm whitespace-pre-wrap break-words" data-testid="text-streaming-content">
                       {streamingMessage}
                     </p>
                   </div>
