@@ -13,8 +13,9 @@ import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
-  createSession(mbtiType?: MBTIType): Promise<ChatSession>;
+  createSession(mbtiType?: MBTIType, userId?: string): Promise<ChatSession>;
   getSession(sessionId: string): Promise<ChatSession | undefined>;
+  getUserSessions(userId: string): Promise<ChatSession[]>;
   addMessage(message: InsertChatMessage): Promise<ChatMessage>;
   getMessages(sessionId: string): Promise<ChatMessage[]>;
   clearSession(sessionId: string): Promise<void>;
@@ -24,10 +25,13 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  async createSession(mbtiType?: MBTIType): Promise<ChatSession> {
+  async createSession(mbtiType?: MBTIType, userId?: string): Promise<ChatSession> {
     const [session] = await db
       .insert(chatSessions)
-      .values({ mbtiType: mbtiType || null })
+      .values({ 
+        mbtiType: mbtiType || null,
+        userId: userId || null
+      })
       .returning();
     
     return {
@@ -56,6 +60,19 @@ export class DatabaseStorage implements IStorage {
       ...session,
       messages,
     };
+  }
+
+  async getUserSessions(userId: string): Promise<ChatSession[]> {
+    const sessions = await db
+      .select()
+      .from(chatSessions)
+      .where(eq(chatSessions.userId, userId))
+      .orderBy(desc(chatSessions.createdAt));
+    
+    return sessions.map(session => ({
+      ...session,
+      messages: [],
+    }));
   }
 
   async addMessage(insertMessage: InsertChatMessage): Promise<ChatMessage> {

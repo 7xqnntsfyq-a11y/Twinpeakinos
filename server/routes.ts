@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { sendMessageSchema } from "@shared/schema";
+import { sendMessageSchema, type MBTIType } from "@shared/schema";
 import { getSystemPrompt } from "./mbti-prompts";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import OpenAI from "openai";
@@ -27,24 +27,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/chat/session", async (req, res) => {
+  app.post("/api/chat/session", async (req: any, res) => {
     try {
       const { mbtiType } = req.body;
-      const session = await storage.createSession(mbtiType);
+      const userId = req.user?.claims?.sub;
+      const session = await storage.createSession(mbtiType, userId);
       res.json(session);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
   });
 
-  app.post("/api/chat/message", async (req, res) => {
+  app.post("/api/chat/message", async (req: any, res) => {
     try {
       const validatedData = sendMessageSchema.parse(req.body);
       const { message, mbtiType } = validatedData;
       let { sessionId } = validatedData;
+      const userId = req.user?.claims?.sub;
 
       if (!sessionId) {
-        const session = await storage.createSession(mbtiType);
+        const session = await storage.createSession(mbtiType, userId);
         sessionId = session.id;
       }
 
@@ -109,13 +111,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/chat/history/:sessionId", async (req, res) => {
+  // Get all sessions for authenticated user
+  app.get("/api/chat/sessions", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const sessions = await storage.getUserSessions(userId);
+      res.json(sessions);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/chat/history/:sessionId", async (req: any, res) => {
     try {
       const { sessionId } = req.params;
       const session = await storage.getSession(sessionId);
+      const userId = req.user?.claims?.sub;
       
       if (!session) {
         return res.status(404).json({ message: "Session not found" });
+      }
+
+      // If user is authenticated, verify they own the session
+      if (userId && session.userId && session.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
       }
 
       res.json(session);
@@ -124,9 +143,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/chat/history/:sessionId", async (req, res) => {
+  app.delete("/api/chat/history/:sessionId", async (req: any, res) => {
     try {
       const { sessionId } = req.params;
+      const userId = req.user?.claims?.sub;
+      
+      // Get session to check ownership
+      const session = await storage.getSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ message: "Session not found" });
+      }
+      
+      // If user is authenticated, verify they own the session
+      if (userId && session.userId && session.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
       await storage.clearSession(sessionId);
       res.json({ message: "Chat history cleared" });
     } catch (error: any) {

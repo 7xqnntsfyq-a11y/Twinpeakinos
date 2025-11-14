@@ -38,6 +38,7 @@ export const messageRoleEnum = pgEnum("message_role", ["user", "assistant"]);
 
 export const chatSessions = pgTable("chat_sessions", {
   id: varchar("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }),
   mbtiType: varchar("mbti_type", { length: 4 }),
   createdAt: bigint("created_at", { mode: "number" }).$defaultFn(() => Date.now()),
 });
@@ -50,8 +51,12 @@ export const chatMessages = pgTable("chat_messages", {
   timestamp: bigint("timestamp", { mode: "number" }).$defaultFn(() => Date.now()),
 });
 
-export const chatSessionsRelations = relations(chatSessions, ({ many }) => ({
+export const chatSessionsRelations = relations(chatSessions, ({ many, one }) => ({
   messages: many(chatMessages),
+  user: one(users, {
+    fields: [chatSessions.userId],
+    references: [users.id],
+  }),
 }));
 
 export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
@@ -59,6 +64,10 @@ export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
     fields: [chatMessages.sessionId],
     references: [chatSessions.id],
   }),
+}));
+
+export const usersRelations = relations(users, ({ many }) => ({
+  chatSessions: many(chatSessions),
 }));
 
 export type ChatSession = typeof chatSessions.$inferSelect & {
@@ -73,6 +82,8 @@ export const insertChatSessionSchema = createInsertSchema(chatSessions).omit({
   id: true,
   createdAt: true,
 });
+
+export const selectChatSessionSchema = createInsertSchema(chatSessions);
 
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
