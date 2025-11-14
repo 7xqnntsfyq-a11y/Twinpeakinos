@@ -67,3 +67,12 @@ integrations = ["javascript_openai_ai_integrations:1.0.0", "javascript_database:
 
 [objectStorage]
 defaultBucketID = "replit-objstore-08e0845a-a82b-499e-a5b1-66b7c94d0a0a"
+
+[rules]
+
+[rules.formatter]
+
+[rules.formatter.fileExtensions]
+
+[rules.formatter.fileExtensions.".ts"]
+id = "module:web/languageServer:typescript-language-server"
