@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Trash2, Send, Bot, User as UserIcon, Sparkles, RotateCcw } from 'lucide-react';
+import { Trash2, Send, Bot, User as UserIcon, Sparkles, RotateCcw, Paperclip } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { mbtiTypes, type MBTIType, type ChatMessage } from '@shared/schema';
 import { MBTITest } from '@/components/MBTITest';
@@ -367,15 +367,24 @@ export default function Home() {
                 disabled={isLoading}
                 data-testid="input-message"
               />
-              <Button
-                onClick={handleSendMessage}
-                disabled={!input.trim() || isLoading}
-                size="icon"
-                className="h-auto"
-                data-testid="button-send"
-              >
-                <Send className="w-4 h-4" />
-              </Button>
+              <div className="flex flex-col gap-2">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  disabled={isLoading}
+                  data-testid="button-attach-file"
+                >
+                  <Paperclip className="w-4 h-4" />
+                </Button>
+                <Button
+                  onClick={handleSendMessage}
+                  disabled={!input.trim() || isLoading}
+                  size="icon"
+                  data-testid="button-send"
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
             {mbtiType && (
               <div className="mt-2">

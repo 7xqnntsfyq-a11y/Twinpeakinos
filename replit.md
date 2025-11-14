@@ -4,7 +4,7 @@
 
 Twinpeakin_os is an AI-powered chat platform that adapts communication style based on Myers-Briggs Type Indicator (MBTI) personality types. The application uses OpenAI's API via Replit AI Integrations to generate responses tailored to each of the 16 MBTI personality types, creating a unique conversational experience for different personality profiles. The platform is expanding beyond simple chat to include user profiles, persistent chat history, persona customization, and psychological insights.
 
-**Current Status**: Phase 1 Complete - Branding, landing page, and terms acceptance implemented. Production-ready chat functionality with MBTI test and personalized AI responses.
+**Current Status**: Phase 1 Complete - Branding, landing page, and terms acceptance implemented. Production-ready chat functionality with MBTI test and personalized AI responses. File attachment icon added to chat interface.
 
 **Recent Updates** (November 14, 2025):
 - **Complete Blue & Black Theme Redesign**:
