@@ -1,145 +1,125 @@
-import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { Brain, MessageSquare, Settings, History, Sparkles, Lock, Users } from 'lucide-react';
+import { Brain, MessageSquare, Shield, Users, Sparkles, ArrowRight, LogIn } from 'lucide-react';
 
-interface LandingProps {
-  onAccept: () => void;
-}
+export default function Landing() {
 
-export default function Landing({ onAccept }: LandingProps) {
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const handleLogin = () => {
+    window.location.href = "/api/login";
+  };
 
   const features = [
     {
       icon: Brain,
-      title: 'MBTI Personality Assessment',
-      description: 'Take our comprehensive 20-question test to discover your personality type',
+      title: 'MBTI Personalization',
+      description: 'AI responses tailored to your unique personality type for meaningful conversations',
+      highlight: true,
     },
     {
       icon: MessageSquare,
-      title: 'Adaptive AI Chat',
-      description: 'Experience AI responses tailored to your unique MBTI personality profile',
+      title: 'Unlimited Conversations',
+      description: 'Engage in limitless chat sessions with AI that remembers your context and preferences',
     },
     {
-      icon: Settings,
-      title: 'Customize Your Experience',
-      description: 'Personalize AI responses and conversation style to match your preferences',
-    },
-    {
-      icon: History,
-      title: 'Chat Memory',
-      description: 'Save and revisit previous conversations for continued psychological insights',
-    },
-    {
-      icon: Sparkles,
-      title: 'Philosophical Insights',
-      description: 'Explore deep psychological and philosophical perspectives based on research',
-    },
-    {
-      icon: Users,
-      title: 'MBTI Research',
-      description: 'Access curated personality psychology research and type descriptions',
+      icon: Shield,
+      title: 'Secure Authentication',
+      description: 'Your data is protected with enterprise-grade security and privacy measures',
     },
   ];
 
+  const additionalFeatures = [
+    { icon: Sparkles, label: 'Philosophical Insights' },
+    { icon: Users, label: 'Personality Research' },
+  ];
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4">
-      <div className="max-w-5xl w-full space-y-8">
-        <div className="text-center space-y-4">
-          <div className="flex items-center justify-center gap-3">
-            <Sparkles className="w-12 h-12 text-primary" />
-            <h1 className="text-5xl font-bold text-foreground" data-testid="text-landing-title">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-blue-950/10 flex flex-col">
+      {/* Hero Section */}
+      <div className="flex-1 flex flex-col items-center justify-center p-4">
+        <div className="max-w-6xl w-full space-y-12">
+          {/* Header */}
+          <div className="text-center space-y-6">
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <div className="relative">
+                <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full blur opacity-30"></div>
+                <Sparkles className="relative w-16 h-16 text-blue-400" />
+              </div>
+            </div>
+            <h1 className="text-6xl md:text-7xl font-bold bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent" data-testid="text-landing-title">
               Twinpeakin_os
             </h1>
+            <p className="text-2xl md:text-3xl text-blue-400/80 font-light" data-testid="text-landing-tagline">
+              AI-powered chat with personality
+            </p>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Experience conversations that adapt to your unique personality type. 
+              Powered by MBTI psychology and advanced AI.
+            </p>
           </div>
-          <p className="text-xl text-muted-foreground">by Connor Belanger</p>
-          <p className="text-lg text-foreground max-w-2xl mx-auto">
-            An AI-powered chat experience that adapts to your personality. Discover your MBTI type
-            and engage in meaningful conversations tailored to how you think.
-          </p>
-        </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {features.map((feature, index) => (
-            <Card key={index} className="hover-elevate" data-testid={`card-feature-${index}`}>
-              <CardHeader>
-                <div className="flex items-center gap-3 mb-2">
-                  <feature.icon className="w-6 h-6 text-primary" />
-                  <CardTitle className="text-lg">{feature.title}</CardTitle>
-                </div>
-                <CardDescription>{feature.description}</CardDescription>
-              </CardHeader>
-            </Card>
-          ))}
-        </div>
-
-        <Card className="border-primary/50">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Lock className="w-5 h-5 text-primary" />
-              Terms & Disclaimer
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-sm text-muted-foreground space-y-2">
-              <p>
-                <strong className="text-foreground">Educational Purpose:</strong> This application
-                is designed for entertainment and self-exploration. MBTI assessments and AI-generated
-                responses are not substitutes for professional psychological advice.
-              </p>
-              <p>
-                <strong className="text-foreground">Data Privacy:</strong> Your chat history and
-                personality data are stored securely. We do not share your personal information with
-                third parties.
-              </p>
-              <p>
-                <strong className="text-foreground">AI Limitations:</strong> AI responses are
-                generated based on personality patterns and may not always be accurate. Use your
-                judgment when interpreting advice or insights.
-              </p>
-              <p>
-                <strong className="text-foreground">Research Basis:</strong> MBTI insights are based
-                on established personality psychology research, but personality assessment is complex
-                and multifaceted.
-              </p>
-            </div>
-
-            <div className="flex items-start gap-3 p-4 bg-muted rounded-md">
-              <Checkbox
-                id="terms"
-                checked={acceptedTerms}
-                onCheckedChange={(checked) => setAcceptedTerms(checked as boolean)}
-                data-testid="checkbox-accept-terms"
-              />
-              <label
-                htmlFor="terms"
-                className="text-sm text-foreground leading-relaxed cursor-pointer"
-              >
-                I understand that this is an educational tool and not a replacement for professional
-                psychological services. I agree to use this application responsibly and accept that
-                AI-generated content should be considered as suggestions rather than definitive
-                guidance.
-              </label>
-            </div>
-
+          {/* CTA Button */}
+          <div className="flex justify-center">
             <Button
-              onClick={onAccept}
-              disabled={!acceptedTerms}
+              onClick={handleLogin}
               size="lg"
-              className="w-full"
-              data-testid="button-enter-app"
+              className="bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white px-8 py-6 text-lg rounded-md shadow-lg shadow-blue-500/25 transition-all duration-200 hover:shadow-xl hover:shadow-blue-500/30 hover:scale-105"
+              data-testid="button-login"
             >
-              Enter Twinpeakin_os
+              <LogIn className="w-5 h-5 mr-2" />
+              Log in to get started
             </Button>
-          </CardContent>
-        </Card>
+          </div>
 
-        <p className="text-center text-xs text-muted-foreground">
-          © 2025 Connor Belanger. All rights reserved.
-        </p>
+          {/* Main Features */}
+          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {features.map((feature, index) => (
+              <Card 
+                key={index} 
+                className={`bg-black/40 backdrop-blur-sm border-blue-900/30 hover-elevate ${feature.highlight ? 'ring-1 ring-blue-500/30' : ''}`} 
+                data-testid={`card-feature-${index}`}
+              >
+                <CardHeader>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2 rounded-md bg-blue-500/10">
+                      <feature.icon className="w-6 h-6 text-blue-400" />
+                    </div>
+                    <CardTitle className="text-lg text-blue-100">{feature.title}</CardTitle>
+                  </div>
+                  <CardDescription className="text-blue-200/60">
+                    {feature.description}
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            ))}
+          </div>
+
+          {/* Additional Features */}
+          <div className="flex flex-wrap justify-center gap-4">
+            {additionalFeatures.map((feature, index) => (
+              <Badge 
+                key={index}
+                variant="outline"
+                className="px-4 py-2 border-blue-800/50 bg-black/20 text-blue-300"
+                data-testid={`badge-feature-${index}`}
+              >
+                <feature.icon className="w-4 h-4 mr-2" />
+                {feature.label}
+              </Badge>
+            ))}
+          </div>
+
+          {/* Trust Section */}
+          <div className="text-center space-y-4 pt-8">
+            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <Shield className="w-4 h-4 text-blue-400" />
+              <span>Secure authentication powered by Replit</span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              © 2025 Connor Belanger. All rights reserved.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
