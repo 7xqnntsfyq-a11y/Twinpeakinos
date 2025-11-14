@@ -1,12 +1,20 @@
-# MBTI Chat Application
+# Twinpeakin_os by Connor Belanger
 
 ## Overview
 
-This is a fully functional AI-powered chat application that personalizes conversations based on Myers-Briggs Type Indicator (MBTI) personality types. The application uses OpenAI's API via Replit AI Integrations to generate responses tailored to each of the 16 MBTI personality types, creating a unique conversational experience for different personality profiles.
+Twinpeakin_os is an AI-powered chat platform that adapts communication style based on Myers-Briggs Type Indicator (MBTI) personality types. The application uses OpenAI's API via Replit AI Integrations to generate responses tailored to each of the 16 MBTI personality types, creating a unique conversational experience for different personality profiles. The platform is expanding beyond simple chat to include user profiles, persistent chat history, persona customization, and psychological insights.
 
-**Current Status**: Production-ready with complete frontend UI, backend API, streaming responses, and session management.
+**Current Status**: Phase 1 Complete - Branding, landing page, and terms acceptance implemented. Production-ready chat functionality with MBTI test and personalized AI responses.
 
-**Recent Updates** (November 13, 2025):
+**Recent Updates** (November 14, 2025):
+- **Phase 1 Branding & Landing Page**:
+  - Rebranded application to "Twinpeakin_os by Connor Belanger"
+  - Implemented purple/black/gold color scheme (purple background #6841A3, black cards #141414, gold accents #FFD700)
+  - Created landing page with 6 feature previews (MBTI test, adaptive AI, customization, memory, insights, research)
+  - Added terms & conditions acceptance flow with educational disclaimers
+  - Applied color theme to both light and dark modes with proper contrast
+  
+**Previous Updates** (November 13, 2025):
 - Implemented 20-question MBTI personality test with balanced scoring across all dimensions
 - Built complete chat interface with real-time streaming AI responses
 - Added MBTI personality selector with 16 personality types

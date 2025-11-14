@@ -4,40 +4,40 @@
 
 /* LIGHT MODE */
 :root {
-  --button-outline: rgba(255,215,0, .30);
-  --badge-outline: rgba(255,215,0, .15);
+  --button-outline: rgba(212,175,55, .35);
+  --badge-outline: rgba(212,175,55, .20);
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(255,215,0, .08);
-  --elevate-2: rgba(255,215,0, .15);
-  --background: 270 50% 25%;
-  --foreground: 45 100% 51%;
-  --border: 270 30% 20%;
-  --card: 0 0% 8%;
-  --card-foreground: 45 100% 51%;
-  --card-border: 0 0% 15%;
-  --sidebar: 270 40% 20%;
-  --sidebar-foreground: 45 100% 51%;
-  --sidebar-border: 270 30% 25%;
-  --sidebar-primary: 45 100% 51%;
-  --sidebar-primary-foreground: 0 0% 8%;
-  --sidebar-accent: 270 30% 30%;
-  --sidebar-accent-foreground: 45 100% 51%;
-  --sidebar-ring: 45 100% 51%;
-  --popover: 0 0% 10%;
-  --popover-foreground: 45 100% 51%;
-  --popover-border: 0 0% 15%;
-  --primary: 45 100% 51%;
-  --primary-foreground: 0 0% 8%;
-  --secondary: 270 30% 30%;
-  --secondary-foreground: 45 100% 51%;
-  --muted: 0 0% 15%;
-  --muted-foreground: 45 80% 70%;
-  --accent: 45 100% 51%;
-  --accent-foreground: 0 0% 8%;
+  --elevate-1: rgba(212,175,55, .10);
+  --elevate-2: rgba(212,175,55, .18);
+  --background: 174 45% 42%;
+  --foreground: 30 15% 15%;
+  --border: 174 30% 35%;
+  --card: 40 45% 88%;
+  --card-foreground: 30 20% 20%;
+  --card-border: 40 35% 75%;
+  --sidebar: 40 40% 85%;
+  --sidebar-foreground: 30 20% 20%;
+  --sidebar-border: 40 30% 75%;
+  --sidebar-primary: 45 90% 55%;
+  --sidebar-primary-foreground: 30 20% 20%;
+  --sidebar-accent: 40 35% 80%;
+  --sidebar-accent-foreground: 30 20% 20%;
+  --sidebar-ring: 45 90% 55%;
+  --popover: 40 45% 88%;
+  --popover-foreground: 30 20% 20%;
+  --popover-border: 40 35% 75%;
+  --primary: 45 90% 55%;
+  --primary-foreground: 30 20% 20%;
+  --secondary: 40 35% 80%;
+  --secondary-foreground: 30 20% 20%;
+  --muted: 40 30% 75%;
+  --muted-foreground: 30 15% 40%;
+  --accent: 45 90% 55%;
+  --accent-foreground: 30 20% 20%;
   --destructive: 0 84% 48%;
   --destructive-foreground: 0 0% 98%;
-  --input: 0 0% 12%;
-  --ring: 45 100% 51%;
+  --input: 40 40% 92%;
+  --ring: 45 90% 55%;
   --chart-1: 217 91% 48%;
   --chart-2: 173 58% 39%;
   --chart-3: 197 37% 45%;
@@ -88,40 +88,40 @@
 }
 
 .dark {
-  --button-outline: rgba(255,215,0, .30);
-  --badge-outline: rgba(255,215,0, .15);
+  --button-outline: rgba(212,175,55, .40);
+  --badge-outline: rgba(212,175,55, .25);
   --opaque-button-border-intensity: 9;
-  --elevate-1: rgba(255,215,0, .10);
-  --elevate-2: rgba(255,215,0, .18);
-  --background: 270 60% 15%;
-  --foreground: 45 100% 51%;
-  --border: 270 40% 12%;
-  --card: 0 0% 5%;
-  --card-foreground: 45 100% 51%;
-  --card-border: 0 0% 10%;
-  --sidebar: 270 50% 12%;
-  --sidebar-foreground: 45 100% 51%;
-  --sidebar-border: 270 40% 15%;
-  --sidebar-primary: 45 100% 51%;
-  --sidebar-primary-foreground: 0 0% 5%;
-  --sidebar-accent: 270 40% 20%;
-  --sidebar-accent-foreground: 45 100% 51%;
-  --sidebar-ring: 45 100% 51%;
-  --popover: 0 0% 7%;
-  --popover-foreground: 45 100% 51%;
-  --popover-border: 0 0% 12%;
-  --primary: 45 100% 51%;
-  --primary-foreground: 0 0% 5%;
-  --secondary: 270 40% 22%;
-  --secondary-foreground: 45 100% 51%;
-  --muted: 0 0% 12%;
-  --muted-foreground: 45 80% 65%;
-  --accent: 45 100% 51%;
-  --accent-foreground: 0 0% 5%;
+  --elevate-1: rgba(212,175,55, .12);
+  --elevate-2: rgba(212,175,55, .22);
+  --background: 174 40% 18%;
+  --foreground: 40 50% 85%;
+  --border: 174 30% 25%;
+  --card: 30 25% 22%;
+  --card-foreground: 40 50% 85%;
+  --card-border: 30 20% 30%;
+  --sidebar: 30 25% 20%;
+  --sidebar-foreground: 40 50% 85%;
+  --sidebar-border: 30 20% 28%;
+  --sidebar-primary: 45 90% 60%;
+  --sidebar-primary-foreground: 30 25% 15%;
+  --sidebar-accent: 30 20% 28%;
+  --sidebar-accent-foreground: 40 50% 85%;
+  --sidebar-ring: 45 90% 60%;
+  --popover: 30 25% 22%;
+  --popover-foreground: 40 50% 85%;
+  --popover-border: 30 20% 30%;
+  --primary: 45 90% 60%;
+  --primary-foreground: 30 25% 15%;
+  --secondary: 30 20% 28%;
+  --secondary-foreground: 40 50% 85%;
+  --muted: 30 15% 30%;
+  --muted-foreground: 40 35% 60%;
+  --accent: 45 90% 60%;
+  --accent-foreground: 30 25% 15%;
   --destructive: 0 84% 48%;
   --destructive-foreground: 0 0% 98%;
-  --input: 0 0% 10%;
-  --ring: 45 100% 51%;
+  --input: 30 20% 25%;
+  --ring: 45 90% 60%;
   --chart-1: 217 91% 65%;
   --chart-2: 173 58% 60%;
   --chart-3: 197 37% 65%;
@@ -171,7 +171,23 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased text-foreground;
+    background: radial-gradient(ellipse at center, 
+      hsl(45, 80%, 60%) 0%,
+      hsl(120, 50%, 50%) 25%,
+      hsl(174, 45%, 42%) 70%,
+      hsl(174, 50%, 30%) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  
+  .dark body {
+    background: radial-gradient(ellipse at center,
+      hsl(45, 60%, 30%) 0%,
+      hsl(120, 40%, 25%) 25%,
+      hsl(174, 40%, 18%) 70%,
+      hsl(174, 45%, 12%) 100%);
+    background-attachment: fixed;
   }
 }
 

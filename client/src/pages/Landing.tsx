@@ -46,7 +46,7 @@ export default function Landing({ onAccept }: LandingProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4">
       <div className="max-w-5xl w-full space-y-8">
         <div className="text-center space-y-4">
           <div className="flex items-center justify-center gap-3">

@@ -243,8 +243,8 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <header className="sticky top-0 z-10 border-b bg-background">
+    <div className="min-h-screen flex flex-col">
+      <header className="sticky top-0 z-10 border-b bg-card/80 backdrop-blur-sm">
         <div className="max-w-4xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
