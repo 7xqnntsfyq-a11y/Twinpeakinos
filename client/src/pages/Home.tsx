@@ -250,7 +250,7 @@ export default function Home() {
             <Sparkles className="w-6 h-6" />
             Twinpeakin_os
           </h1>
-          <p className="text-sm text-muted-foreground mt-1" data-testid="text-app-description">
+          <p className="text-sm text-black dark:text-black mt-1" data-testid="text-app-description">
             by Connor Belanger
           </p>
         </div>
