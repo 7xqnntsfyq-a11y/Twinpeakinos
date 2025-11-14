@@ -243,57 +243,53 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-10 border-b bg-card/80 backdrop-blur-sm">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div>
-              <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="text-app-title">
-                <Sparkles className="w-6 h-6" />
-                Twinpeakin_os
-              </h1>
-              <p className="text-sm text-muted-foreground mt-1" data-testid="text-app-description">
-                by Connor Belanger
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <Select value={mbtiType} onValueChange={handleMbtiChange}>
-                <SelectTrigger className="w-32" data-testid="select-mbti">
-                  <SelectValue placeholder="MBTI Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {mbtiTypes.map((type) => (
-                    <SelectItem key={type} value={type} data-testid={`select-mbti-${type}`}>
-                      {type}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={handleRetakeTest}
-                title="Retake MBTI Test"
-                data-testid="button-retake-test-header"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </Button>
-              {messages.length > 0 && (
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={handleClearHistory}
-                  data-testid="button-clear-history"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              )}
-            </div>
-          </div>
+    <div className="h-full flex flex-col p-6">
+      <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
+        <div>
+          <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="text-app-title">
+            <Sparkles className="w-6 h-6" />
+            Twinpeakin_os
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1" data-testid="text-app-description">
+            by Connor Belanger
+          </p>
         </div>
-      </header>
+        <div className="flex items-center gap-3">
+          <Select value={mbtiType} onValueChange={handleMbtiChange}>
+            <SelectTrigger className="w-32" data-testid="select-mbti">
+              <SelectValue placeholder="MBTI Type" />
+            </SelectTrigger>
+            <SelectContent>
+              {mbtiTypes.map((type) => (
+                <SelectItem key={type} value={type} data-testid={`select-mbti-${type}`}>
+                  {type}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={handleRetakeTest}
+            title="Retake MBTI Test"
+            data-testid="button-retake-test-header"
+          >
+            <RotateCcw className="w-4 h-4" />
+          </Button>
+          {messages.length > 0 && (
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={handleClearHistory}
+              data-testid="button-clear-history"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
+      </div>
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+      <div className="flex-1 max-w-4xl w-full mx-auto">
         <Card className="h-full flex flex-col">
           <ScrollArea className="flex-1 p-4" style={{ height: 'calc(100vh - 280px)' }}>
             {messages.length === 0 && !streamingMessage && (
@@ -394,7 +390,7 @@ export default function Home() {
             )}
           </CardContent>
         </Card>
-      </main>
+      </div>
     </div>
   );
 }
