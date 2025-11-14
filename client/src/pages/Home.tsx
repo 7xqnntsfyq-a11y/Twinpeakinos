@@ -250,10 +250,10 @@ export default function Home() {
             <div>
               <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="text-app-title">
                 <Sparkles className="w-6 h-6" />
-                AI Assistant
+                Twinpeakin_os
               </h1>
               <p className="text-sm text-muted-foreground mt-1" data-testid="text-app-description">
-                Chat with an AI that adapts to your personality
+                by Connor Belanger
               </p>
             </div>
             <div className="flex items-center gap-3">
