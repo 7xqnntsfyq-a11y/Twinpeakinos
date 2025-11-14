@@ -4,17 +4,17 @@
 
 /* LIGHT MODE */
 :root {
-  --button-outline: rgba(212,175,55, .35);
-  --badge-outline: rgba(212,175,55, .20);
+  --button-outline: rgba(59, 130, 246, .35);
+  --badge-outline: rgba(59, 130, 246, .20);
   --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(212,175,55, .10);
-  --elevate-2: rgba(212,175,55, .18);
-  --background: 174 45% 42%;
-  --foreground: 30 15% 15%;
-  --border: 174 30% 35%;
-  --card: 40 45% 88%;
-  --card-foreground: 30 20% 20%;
-  --card-border: 40 35% 75%;
+  --elevate-1: rgba(59, 130, 246, .10);
+  --elevate-2: rgba(59, 130, 246, .18);
+  --background: 217 50% 95%;
+  --foreground: 0 0% 5%;
+  --border: 217 30% 60%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 5%;
+  --card-border: 217 20% 80%;
   --sidebar: 0 0% 0%;
   --sidebar-foreground: 217 91% 60%;
   --sidebar-border: 217 91% 48%;
@@ -23,21 +23,21 @@
   --sidebar-accent: 217 91% 20%;
   --sidebar-accent-foreground: 217 91% 60%;
   --sidebar-ring: 217 91% 48%;
-  --popover: 40 45% 88%;
-  --popover-foreground: 30 20% 20%;
-  --popover-border: 40 35% 75%;
-  --primary: 45 90% 55%;
-  --primary-foreground: 30 20% 20%;
-  --secondary: 40 35% 80%;
-  --secondary-foreground: 30 20% 20%;
-  --muted: 40 30% 75%;
-  --muted-foreground: 30 15% 40%;
-  --accent: 45 90% 55%;
-  --accent-foreground: 30 20% 20%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 5%;
+  --popover-border: 217 20% 80%;
+  --primary: 217 91% 48%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 217 20% 85%;
+  --secondary-foreground: 0 0% 5%;
+  --muted: 217 15% 90%;
+  --muted-foreground: 0 0% 40%;
+  --accent: 217 91% 48%;
+  --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 48%;
   --destructive-foreground: 0 0% 98%;
-  --input: 40 40% 92%;
-  --ring: 45 90% 55%;
+  --input: 0 0% 98%;
+  --ring: 217 91% 48%;
   --chart-1: 217 91% 48%;
   --chart-2: 173 58% 39%;
   --chart-3: 197 37% 45%;
@@ -88,17 +88,17 @@
 }
 
 .dark {
-  --button-outline: rgba(212,175,55, .40);
-  --badge-outline: rgba(212,175,55, .25);
+  --button-outline: rgba(59, 130, 246, .40);
+  --badge-outline: rgba(59, 130, 246, .25);
   --opaque-button-border-intensity: 9;
-  --elevate-1: rgba(212,175,55, .12);
-  --elevate-2: rgba(212,175,55, .22);
-  --background: 174 40% 18%;
-  --foreground: 40 50% 85%;
-  --border: 174 30% 25%;
-  --card: 30 25% 22%;
-  --card-foreground: 40 50% 85%;
-  --card-border: 30 20% 30%;
+  --elevate-1: rgba(59, 130, 246, .12);
+  --elevate-2: rgba(59, 130, 246, .22);
+  --background: 217 50% 8%;
+  --foreground: 217 30% 90%;
+  --border: 217 30% 20%;
+  --card: 0 0% 5%;
+  --card-foreground: 217 30% 90%;
+  --card-border: 217 20% 15%;
   --sidebar: 0 0% 0%;
   --sidebar-foreground: 217 91% 60%;
   --sidebar-border: 217 91% 48%;
@@ -107,21 +107,21 @@
   --sidebar-accent: 217 91% 20%;
   --sidebar-accent-foreground: 217 91% 60%;
   --sidebar-ring: 217 91% 48%;
-  --popover: 30 25% 22%;
-  --popover-foreground: 40 50% 85%;
-  --popover-border: 30 20% 30%;
-  --primary: 45 90% 60%;
-  --primary-foreground: 30 25% 15%;
-  --secondary: 30 20% 28%;
-  --secondary-foreground: 40 50% 85%;
-  --muted: 30 15% 30%;
-  --muted-foreground: 40 35% 60%;
-  --accent: 45 90% 60%;
-  --accent-foreground: 30 25% 15%;
+  --popover: 0 0% 5%;
+  --popover-foreground: 217 30% 90%;
+  --popover-border: 217 20% 15%;
+  --primary: 217 91% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 217 20% 20%;
+  --secondary-foreground: 217 30% 90%;
+  --muted: 217 15% 15%;
+  --muted-foreground: 217 20% 60%;
+  --accent: 217 91% 55%;
+  --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 48%;
   --destructive-foreground: 0 0% 98%;
-  --input: 30 20% 25%;
-  --ring: 45 90% 60%;
+  --input: 217 20% 12%;
+  --ring: 217 91% 55%;
   --chart-1: 217 91% 65%;
   --chart-2: 173 58% 60%;
   --chart-3: 197 37% 65%;
@@ -173,20 +173,20 @@
   body {
     @apply font-sans antialiased text-foreground;
     background: radial-gradient(ellipse at center, 
-      hsl(45, 80%, 60%) 0%,
-      hsl(120, 50%, 50%) 25%,
-      hsl(174, 45%, 42%) 70%,
-      hsl(174, 50%, 30%) 100%);
+      hsl(217, 91%, 55%) 0%,
+      hsl(217, 60%, 40%) 25%,
+      hsl(217, 50%, 25%) 70%,
+      hsl(0, 0%, 5%) 100%);
     background-attachment: fixed;
     min-height: 100vh;
   }
   
   .dark body {
     background: radial-gradient(ellipse at center,
-      hsl(45, 60%, 30%) 0%,
-      hsl(120, 40%, 25%) 25%,
-      hsl(174, 40%, 18%) 70%,
-      hsl(174, 45%, 12%) 100%);
+      hsl(217, 70%, 30%) 0%,
+      hsl(217, 50%, 18%) 25%,
+      hsl(217, 40%, 10%) 70%,
+      hsl(0, 0%, 0%) 100%);
     background-attachment: fixed;
   }
 }

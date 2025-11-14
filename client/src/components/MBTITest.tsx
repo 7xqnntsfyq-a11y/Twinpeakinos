@@ -60,7 +60,7 @@ export function MBTITest({ onComplete, onSkip, onRetake }: MBTITestProps) {
         <Card className="w-full max-w-2xl">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
-              <CheckCircle2 className="w-16 h-16 text-green-500" />
+              <CheckCircle2 className="w-16 h-16 text-blue-500" />
             </div>
             <CardTitle className="text-3xl">Your Personality Type</CardTitle>
             <CardDescription>Based on your responses, your MBTI type is:</CardDescription>

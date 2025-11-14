@@ -250,7 +250,7 @@ export default function Home() {
             <Sparkles className="w-6 h-6" />
             Twinpeakin_os
           </h1>
-          <p className="text-sm text-black dark:text-black mt-1" data-testid="text-app-description">
+          <p className="text-sm text-black dark:text-muted-foreground mt-1" data-testid="text-app-description">
             by Connor Belanger
           </p>
         </div>
@@ -323,7 +323,7 @@ export default function Home() {
                   <div
                     className={`max-w-[80%] rounded-md px-4 py-2 break-words bg-black`}
                   >
-                    <p className="text-sm whitespace-pre-wrap break-words text-yellow-500" data-testid={`text-message-content-${message.id}`}>
+                    <p className="text-sm whitespace-pre-wrap break-words text-blue-400" data-testid={`text-message-content-${message.id}`}>
                       {message.content}
                     </p>
                   </div>
@@ -345,7 +345,7 @@ export default function Home() {
                     </div>
                   </div>
                   <div className="max-w-[80%] rounded-md px-4 py-2 bg-black break-words">
-                    <p className="text-sm whitespace-pre-wrap break-words text-yellow-500" data-testid="text-streaming-content">
+                    <p className="text-sm whitespace-pre-wrap break-words text-blue-400" data-testid="text-streaming-content">
                       {streamingMessage}
                     </p>
                   </div>
