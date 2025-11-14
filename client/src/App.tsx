@@ -12,6 +12,8 @@ import Settings from "@/pages/Settings";
 import Profile from "@/pages/Profile";
 import Memory from "@/pages/Memory";
 import Research from "@/pages/Research";
+import Pricing from "@/pages/Pricing";
+import Checkout from "@/pages/Checkout";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -58,6 +60,8 @@ function Router() {
               <Route path="/profile" component={Profile} />
               <Route path="/memory" component={Memory} />
               <Route path="/research" component={Research} />
+              <Route path="/pricing" component={Pricing} />
+              <Route path="/checkout" component={Checkout} />
               <Route component={NotFound} />
             </Switch>
           </main>

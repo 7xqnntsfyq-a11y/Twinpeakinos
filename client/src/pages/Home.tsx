@@ -5,10 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Trash2, Send, Bot, User as UserIcon, Sparkles, RotateCcw } from 'lucide-react';
+import { Trash2, Send, Bot, User as UserIcon, Sparkles, RotateCcw, Crown, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { mbtiTypes, type MBTIType, type ChatMessage } from '@shared/schema';
 import { MBTITest } from '@/components/MBTITest';
+import { useLocation } from 'wouter';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function Home() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -18,8 +20,14 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [streamingMessage, setStreamingMessage] = useState('');
   const [showTest, setShowTest] = useState(false);
+  const [messageCount, setMessageCount] = useState(0);
+  const [isPremium, setIsPremium] = useState(false);
+  const [showLimitReached, setShowLimitReached] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
+
+  const FREE_MESSAGE_LIMIT = 10;
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -48,6 +56,15 @@ export default function Home() {
     }
   }, []);
 
+  useEffect(() => {
+    const checkPremiumUpgrade = localStorage.getItem('isPremium');
+    if (checkPremiumUpgrade === 'true' && sessionId) {
+      loadChatHistory(sessionId);
+      setShowLimitReached(false);
+      localStorage.removeItem('isPremium');
+    }
+  }, [sessionId]);
+
   const loadChatHistory = async (sid: string) => {
     try {
       const response = await fetch(`/api/chat/history/${sid}`);
@@ -57,6 +74,8 @@ export default function Home() {
         if (session.mbtiType) {
           setMbtiType(session.mbtiType);
         }
+        setMessageCount(session.messageCount || 0);
+        setIsPremium(session.isPremium || false);
       } else if (response.status === 404) {
         setSessionId(null);
         setMessages([]);
@@ -97,6 +116,17 @@ export default function Home() {
           ...(mbtiType && { mbtiType }),
         }),
       });
+
+      if (response.status === 403) {
+        const errorData = await response.json();
+        if (errorData.limitReached) {
+          setShowLimitReached(true);
+          setMessageCount(errorData.messageCount);
+        }
+        setMessages((prev) => prev.filter((msg) => msg.id !== tempUserMessage.id));
+        setIsLoading(false);
+        return;
+      }
 
       if (response.status === 404) {
         setSessionId(null);
@@ -255,6 +285,16 @@ export default function Home() {
           </p>
         </div>
         <div className="flex items-center gap-3">
+          {isPremium ? (
+            <Badge className="bg-blue-500 text-white flex items-center gap-1" data-testid="badge-premium">
+              <Crown className="w-3 h-3" />
+              Premium
+            </Badge>
+          ) : (
+            <Badge variant="secondary" data-testid="badge-free-tier">
+              Free: {messageCount}/{FREE_MESSAGE_LIMIT} messages today
+            </Badge>
+          )}
           <Select value={mbtiType} onValueChange={handleMbtiChange}>
             <SelectTrigger className="w-32 bg-black text-blue-400 border-blue-500" data-testid="select-mbti">
               <SelectValue placeholder="MBTI Type" />
@@ -286,8 +326,38 @@ export default function Home() {
               <Trash2 className="w-4 h-4" />
             </Button>
           )}
+          {!isPremium && (
+            <Button
+              variant="default"
+              className="bg-blue-500 hover:bg-blue-600"
+              onClick={() => setLocation('/pricing')}
+              data-testid="button-upgrade"
+            >
+              <Crown className="w-4 h-4 mr-2" />
+              Upgrade
+            </Button>
+          )}
         </div>
       </div>
+
+      {showLimitReached && (
+        <Alert className="mb-4 border-blue-400 bg-blue-950" data-testid="alert-limit-reached">
+          <AlertCircle className="h-4 w-4 text-blue-400" />
+          <AlertTitle className="text-blue-400">Free Message Limit Reached</AlertTitle>
+          <AlertDescription className="text-blue-300">
+            You've used all {FREE_MESSAGE_LIMIT} free messages for today. 
+            <Button
+              variant="ghost"
+              className="text-blue-400 underline px-1 h-auto"
+              onClick={() => setLocation('/pricing')}
+              data-testid="link-upgrade-from-alert"
+            >
+              Upgrade to Premium
+            </Button>
+            for unlimited messages.
+          </AlertDescription>
+        </Alert>
+      )}
 
       <div className="flex-1 max-w-4xl w-full mx-auto">
         <Card className="h-full flex flex-col bg-black">

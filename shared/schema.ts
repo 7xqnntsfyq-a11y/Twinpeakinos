@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pgTable, varchar, text, bigint, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, varchar, text, bigint, pgEnum, integer, boolean } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 
@@ -18,6 +18,12 @@ export const chatSessions = pgTable("chat_sessions", {
   id: varchar("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   mbtiType: varchar("mbti_type", { length: 4 }),
   createdAt: bigint("created_at", { mode: "number" }).$defaultFn(() => Date.now()),
+  messageCount: integer("message_count").notNull().default(0),
+  lastResetDate: bigint("last_reset_date", { mode: "number" }).$defaultFn(() => Date.now()),
+  isPremium: boolean("is_premium").notNull().default(false),
+  email: varchar("email", { length: 255 }),
+  stripeCustomerId: varchar("stripe_customer_id", { length: 255 }),
+  stripePaymentId: varchar("stripe_payment_id", { length: 255 }),
 });
 
 export const chatMessages = pgTable("chat_messages", {
@@ -67,3 +73,11 @@ export const sendMessageSchema = z.object({
 });
 
 export type SendMessageRequest = z.infer<typeof sendMessageSchema>;
+
+export const upgradeToPremiumSchema = z.object({
+  sessionId: z.string(),
+  email: z.string().email("Invalid email address"),
+  amount: z.number().positive(),
+});
+
+export type UpgradeToPremiumRequest = z.infer<typeof upgradeToPremiumSchema>;

@@ -9,6 +9,9 @@ export interface IStorage {
   getMessages(sessionId: string): Promise<ChatMessage[]>;
   clearSession(sessionId: string): Promise<void>;
   updateSessionMBTI(sessionId: string, mbtiType: MBTIType): Promise<void>;
+  incrementMessageCount(sessionId: string): Promise<void>;
+  resetDailyMessageCount(sessionId: string): Promise<void>;
+  upgradeToPremium(sessionId: string, email: string, stripeCustomerId: string, stripePaymentId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -75,6 +78,62 @@ export class DatabaseStorage implements IStorage {
     await db
       .update(chatSessions)
       .set({ mbtiType })
+      .where(eq(chatSessions.id, sessionId));
+  }
+
+  async incrementMessageCount(sessionId: string): Promise<void> {
+    const [session] = await db
+      .select()
+      .from(chatSessions)
+      .where(eq(chatSessions.id, sessionId));
+    
+    if (!session) return;
+
+    const now = Date.now();
+    const oneDayMs = 24 * 60 * 60 * 1000;
+    const lastReset = session.lastResetDate || session.createdAt || now;
+    const shouldReset = now - lastReset > oneDayMs;
+
+    if (shouldReset) {
+      await db
+        .update(chatSessions)
+        .set({ 
+          messageCount: 1,
+          lastResetDate: now
+        })
+        .where(eq(chatSessions.id, sessionId));
+    } else {
+      await db
+        .update(chatSessions)
+        .set({ messageCount: session.messageCount + 1 })
+        .where(eq(chatSessions.id, sessionId));
+    }
+  }
+
+  async resetDailyMessageCount(sessionId: string): Promise<void> {
+    await db
+      .update(chatSessions)
+      .set({ 
+        messageCount: 0,
+        lastResetDate: Date.now()
+      })
+      .where(eq(chatSessions.id, sessionId));
+  }
+
+  async upgradeToPremium(
+    sessionId: string, 
+    email: string, 
+    stripeCustomerId: string, 
+    stripePaymentId: string
+  ): Promise<void> {
+    await db
+      .update(chatSessions)
+      .set({ 
+        isPremium: true,
+        email,
+        stripeCustomerId,
+        stripePaymentId
+      })
       .where(eq(chatSessions.id, sessionId));
   }
 }

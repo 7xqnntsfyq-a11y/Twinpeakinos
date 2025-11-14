@@ -1,14 +1,23 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { sendMessageSchema, type MBTIType } from "@shared/schema";
+import { sendMessageSchema, type MBTIType, upgradeToPremiumSchema } from "@shared/schema";
 import { getSystemPrompt } from "./mbti-prompts";
 import OpenAI from "openai";
+import Stripe from "stripe";
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
+
+const stripe = process.env.STRIPE_SECRET_KEY 
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, {
+      apiVersion: "2025-10-29.clover",
+    })
+  : null;
+
+const FREE_MESSAGE_LIMIT = 10;
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/chat/session", async (req, res) => {
@@ -37,9 +46,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Session not found" });
       }
 
+      if (!session.isPremium && session.messageCount >= FREE_MESSAGE_LIMIT) {
+        return res.status(403).json({ 
+          message: "Free message limit reached",
+          limitReached: true,
+          messageCount: session.messageCount,
+          limit: FREE_MESSAGE_LIMIT
+        });
+      }
+
       if (mbtiType && session.mbtiType !== mbtiType) {
         await storage.updateSessionMBTI(sessionId, mbtiType);
         session = await storage.getSession(sessionId);
+        if (!session) {
+          return res.status(404).json({ message: "Session not found" });
+        }
+      }
+
+      if (!session.isPremium) {
+        await storage.incrementMessageCount(sessionId);
       }
 
       const userMessage = await storage.addMessage({
@@ -115,6 +140,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Chat history cleared" });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/create-payment-intent", async (req, res) => {
+    try {
+      if (!stripe) {
+        return res.status(503).json({ message: "Stripe is not configured. Please set STRIPE_SECRET_KEY environment variable." });
+      }
+
+      const validatedData = upgradeToPremiumSchema.parse(req.body);
+      const { sessionId, email, amount } = validatedData;
+
+      const session = await storage.getSession(sessionId);
+      if (!session) {
+        return res.status(404).json({ message: "Session not found" });
+      }
+
+      if (session.isPremium) {
+        return res.status(400).json({ message: "Session is already premium" });
+      }
+
+      const customer = await stripe.customers.create({
+        email,
+        metadata: {
+          sessionId,
+        },
+      });
+
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount * 100),
+        currency: "usd",
+        customer: customer.id,
+        metadata: {
+          sessionId,
+          email,
+        },
+      });
+
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error creating payment intent: " + error.message });
+    }
+  });
+
+  app.post("/api/confirm-payment", async (req, res) => {
+    try {
+      if (!stripe) {
+        return res.status(503).json({ message: "Stripe is not configured. Please set STRIPE_SECRET_KEY environment variable." });
+      }
+
+      const { paymentIntentId, sessionId } = req.body;
+
+      if (!paymentIntentId || !sessionId) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+
+      if (paymentIntent.status !== 'succeeded') {
+        return res.status(400).json({ 
+          message: paymentIntent.status === 'processing' 
+            ? "Payment is still processing. Please wait a moment and try again."
+            : "Payment not completed", 
+          status: paymentIntent.status 
+        });
+      }
+
+      const customerId = paymentIntent.customer as string;
+      await storage.upgradeToPremium(sessionId, paymentIntent.metadata.email || '', customerId, paymentIntentId);
+
+      res.json({ 
+        success: true, 
+        message: "Upgraded to premium successfully",
+        status: paymentIntent.status
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Error confirming payment: " + error.message });
     }
   });
 
