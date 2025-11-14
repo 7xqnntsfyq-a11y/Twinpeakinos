@@ -15,9 +15,11 @@ Twinpeakin_os is an AI-powered chat platform that adapts communication style bas
   - All messages stored in database with cascade deletion
   
 - **Chat Interface Styling Update**:
+  - Updated chat thread background to black (`bg-black`)
   - Updated chat message bubbles to black backgrounds (`bg-black`)
   - Changed message text to gold color (`text-yellow-500`)
   - Applied consistently to user messages, assistant messages, and streaming messages
+  - Updated MBTI selector to black background with blue text and blue border
   
 - **Phase 2 Navigation & UX Improvements**:
   - Implemented Shadcn sidebar navigation with client-side routing (Wouter Link)

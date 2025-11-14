@@ -256,12 +256,12 @@ export default function Home() {
         </div>
         <div className="flex items-center gap-3">
           <Select value={mbtiType} onValueChange={handleMbtiChange}>
-            <SelectTrigger className="w-32" data-testid="select-mbti">
+            <SelectTrigger className="w-32 bg-black text-blue-400 border-blue-500" data-testid="select-mbti">
               <SelectValue placeholder="MBTI Type" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-black border-blue-500">
               {mbtiTypes.map((type) => (
-                <SelectItem key={type} value={type} data-testid={`select-mbti-${type}`}>
+                <SelectItem key={type} value={type} className="text-blue-400 focus:bg-blue-900 focus:text-blue-200" data-testid={`select-mbti-${type}`}>
                   {type}
                 </SelectItem>
               ))}
