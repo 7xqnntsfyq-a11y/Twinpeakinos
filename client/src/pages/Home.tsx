@@ -290,8 +290,8 @@ export default function Home() {
       </div>
 
       <div className="flex-1 max-w-4xl w-full mx-auto">
-        <Card className="h-full flex flex-col">
-          <ScrollArea className="flex-1 p-4" style={{ height: 'calc(100vh - 280px)' }}>
+        <Card className="h-full flex flex-col bg-black">
+          <ScrollArea className="flex-1 p-4 bg-black" style={{ height: 'calc(100vh - 280px)' }}>
             {messages.length === 0 && !streamingMessage && (
               <div className="flex flex-col items-center justify-center h-full text-center">
                 <Bot className="w-16 h-16 text-muted-foreground mb-4" data-testid="icon-empty-chat" />
