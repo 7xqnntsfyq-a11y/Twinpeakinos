@@ -5,10 +5,40 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Trash2, Send, Bot, User as UserIcon, Sparkles, RotateCcw, Paperclip } from 'lucide-react';
+import { Trash2, Send, Bot, User as UserIcon, Sparkles, RotateCcw, Paperclip, X, FileIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { mbtiTypes, type MBTIType, type ChatMessage } from '@shared/schema';
 import { MBTITest } from '@/components/MBTITest';
+
+interface DropboxFile {
+  name: string;
+  link: string;
+  bytes: number;
+  icon: string;
+  id: string;
+}
+
+declare global {
+  interface Window {
+    Dropbox?: {
+      choose: (options: {
+        success: (files: DropboxFile[]) => void;
+        cancel?: () => void;
+        linkType?: 'preview' | 'direct';
+        multiselect?: boolean;
+        extensions?: string[];
+        folderselect?: boolean;
+      }) => void;
+      createChooseButton: (options: {
+        success: (files: DropboxFile[]) => void;
+        cancel?: () => void;
+        linkType?: 'preview' | 'direct';
+        multiselect?: boolean;
+        extensions?: string[];
+      }) => HTMLButtonElement;
+    };
+  }
+}
 
 export default function Home() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -18,6 +48,7 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [streamingMessage, setStreamingMessage] = useState('');
   const [showTest, setShowTest] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<DropboxFile[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -238,6 +269,36 @@ export default function Home() {
     setShowTest(true);
   };
 
+  const handleFileAttachment = () => {
+    if (!window.Dropbox) {
+      toast({
+        title: 'Dropbox Not Available',
+        description: 'Please configure your Dropbox App Key to enable file uploads.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    window.Dropbox.choose({
+      success: (files) => {
+        setSelectedFiles(files);
+        toast({
+          title: 'Files Selected',
+          description: `${files.length} file(s) selected from Dropbox`,
+        });
+      },
+      cancel: () => {
+        console.log('File selection cancelled');
+      },
+      linkType: 'direct',
+      multiselect: true,
+    });
+  };
+
+  const removeFile = (fileId: string) => {
+    setSelectedFiles(prev => prev.filter(f => f.id !== fileId));
+  };
+
   if (showTest) {
     return <MBTITest onComplete={handleTestComplete} onSkip={handleSkipTest} onRetake={handleRetakeTest} />;
   }
@@ -372,6 +433,7 @@ export default function Home() {
                   variant="outline"
                   size="icon"
                   disabled={isLoading}
+                  onClick={handleFileAttachment}
                   data-testid="button-attach-file"
                 >
                   <Paperclip className="w-4 h-4" />
@@ -386,6 +448,35 @@ export default function Home() {
                 </Button>
               </div>
             </div>
+            {selectedFiles.length > 0 && (
+              <div className="mt-2 space-y-2">
+                <p className="text-sm text-muted-foreground">Attached files:</p>
+                {selectedFiles.map((file) => (
+                  <div
+                    key={file.id}
+                    className="flex items-center gap-2 p-2 bg-muted rounded-md"
+                    data-testid={`attached-file-${file.id}`}
+                  >
+                    <FileIcon className="w-4 h-4 text-primary flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{file.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {(file.bytes / 1024).toFixed(2)} KB
+                      </p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 flex-shrink-0"
+                      onClick={() => removeFile(file.id)}
+                      data-testid={`button-remove-file-${file.id}`}
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
             {mbtiType && (
               <div className="mt-2">
                 <Badge variant="secondary" data-testid="badge-active-mbti">
