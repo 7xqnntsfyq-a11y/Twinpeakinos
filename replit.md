@@ -9,10 +9,13 @@ Twinpeakin_os is an AI-powered chat platform that adapts communication style bas
 **Recent Updates** (November 14, 2025):
 - **Phase 1 Branding & Landing Page**:
   - Rebranded application to "Twinpeakin_os by Connor Belanger"
-  - Implemented purple/black/gold color scheme (purple background #6841A3, black cards #141414, gold accents #FFD700)
+  - Implemented spiritual/meditation-inspired design with radial gradient background (gold/yellow center → green → teal edges)
+  - Beige/tan chat cards (#E8D4A0 palette) with dark brown text for warm, earthy aesthetic
+  - Sunburst gradient effect visible across all pages (landing, chat, test)
   - Created landing page with 6 feature previews (MBTI test, adaptive AI, customization, memory, insights, research)
   - Added terms & conditions acceptance flow with educational disclaimers
   - Applied color theme to both light and dark modes with proper contrast
+  - Semi-transparent header with backdrop blur for improved visual flow
   
 **Previous Updates** (November 13, 2025):
 - Implemented 20-question MBTI personality test with balanced scoring across all dimensions
