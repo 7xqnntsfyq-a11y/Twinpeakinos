@@ -7,11 +7,14 @@ Twinpeakin_os is an AI-powered chat platform that adapts communication style bas
 **Current Status**: Phase 1 Complete - Branding, landing page, and terms acceptance implemented. Production-ready chat functionality with MBTI test and personalized AI responses. File attachment icon added to chat interface.
 
 **Recent Updates** (November 14, 2025):
-- **File Attachment Icon Integration**:
-  - Added Paperclip icon to chat input area for file attachments
-  - Vertically stacked with Send button in the chat interface
-  - Uses outline variant with proper blue/black theme styling
-  - Currently visual only (file upload functionality can be added later)
+- **Dropbox File Attachment Integration**:
+  - Added full Dropbox Chooser SDK integration for file selection
+  - Users can click Paperclip icon to browse and select files from their Dropbox
+  - Supports multiple file selection with direct download links
+  - Selected files display below chat input with file name, size, and remove buttons
+  - Uses Dropbox Chooser API (requires VITE_DROPBOX_APP_KEY environment variable)
+  - Error handling for missing SDK or app key configuration
+  - Ready to extend: file links can be sent with chat messages in future updates
   
 - **Complete Blue & Black Theme Redesign**:
   - Converted entire app from gold/green/teal spiritual theme to professional blue and black
