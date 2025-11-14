@@ -7,6 +7,15 @@ Twinpeakin_os is an AI-powered chat platform that adapts communication style bas
 **Current Status**: Phase 1 Complete - Branding, landing page, and terms acceptance implemented. Production-ready chat functionality with MBTI test and personalized AI responses. File attachment icon added to chat interface.
 
 **Recent Updates** (November 14, 2025):
+- **MBTI Research Library** (Research Page):
+  - Implemented comprehensive personality psychology research library
+  - 10 curated academic articles about MBTI covering 6 categories
+  - Categories: MBTI Validity & Reliability, Personality Theory, Career & Workplace, Relationships & Communication, Cognitive Functions, Type Development
+  - Features: category filtering, real-time search (title/author/summary), article cards with summaries and key findings
+  - External links to original research sources where available
+  - Blue/black theme styling consistent with app design
+  - Fully functional and tested with E2E validation
+  
 - **Dropbox File Attachment Integration**:
   - Added full Dropbox Chooser SDK integration for file selection
   - Users can click Paperclip icon to browse and select files from their Dropbox
