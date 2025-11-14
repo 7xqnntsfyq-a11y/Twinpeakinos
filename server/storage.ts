@@ -99,23 +99,20 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async upsertUser(user: UpsertUser): Promise<User> {
-    const [upsertedUser] = await db
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
       .insert(users)
-      .values({
-        ...user,
-        updatedAt: Date.now(),
-      })
+      .values(userData)
       .onConflictDoUpdate({
         target: users.id,
         set: {
-          ...user,
-          updatedAt: Date.now(),
+          ...userData,
+          updatedAt: new Date(),
         },
       })
       .returning();
     
-    return upsertedUser;
+    return user;
   }
 }
 

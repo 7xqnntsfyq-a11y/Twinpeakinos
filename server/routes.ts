@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { sendMessageSchema } from "@shared/schema";
 import { getSystemPrompt } from "./mbti-prompts";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import OpenAI from "openai";
 
 const openai = new OpenAI({
@@ -11,6 +12,21 @@ const openai = new OpenAI({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Setup authentication middleware - must be before other routes
+  await setupAuth(app);
+
+  // Auth route - Get current user (protected)
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
   app.post("/api/chat/session", async (req, res) => {
     try {
       const { mbtiType } = req.body;
@@ -49,7 +65,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const messages = await storage.getMessages(sessionId);
-      const systemPrompt = getSystemPrompt(session?.mbtiType);
+      const systemPrompt = getSystemPrompt(session?.mbtiType as MBTIType | undefined);
 
       const chatMessages = [
         { role: "system" as const, content: systemPrompt },

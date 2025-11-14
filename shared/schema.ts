@@ -1,16 +1,28 @@
 import { z } from "zod";
-import { pgTable, varchar, text, bigint, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, varchar, text, bigint, pgEnum, timestamp, jsonb, index } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 
+// Session storage table for Replit Auth
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
 // User table for Replit Auth
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey(),
-  username: varchar("username", { length: 255 }).notNull(),
-  email: varchar("email", { length: 255 }),
-  profilePicUrl: text("profile_pic_url"),
-  createdAt: bigint("created_at", { mode: "number" }).$defaultFn(() => Date.now()),
-  updatedAt: bigint("updated_at", { mode: "number" }).$defaultFn(() => Date.now()),
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const mbtiTypes = [
