@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pgTable, varchar, text, bigint, pgEnum, integer, boolean } from "drizzle-orm/pg-core";
+import { pgTable, varchar, text, bigint, pgEnum, integer, boolean, timestamp, jsonb, index } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 
@@ -14,6 +14,26 @@ export type MBTIType = typeof mbtiTypes[number];
 
 export const messageRoleEnum = pgEnum("message_role", ["user", "assistant"]);
 
+// Sessions table for express-session with connect-pg-simple
+export const sessions = pgTable("sessions", {
+  sid: varchar("sid").primaryKey(),
+  sess: jsonb("sess").notNull(),
+  expire: timestamp("expire", { withTimezone: false }).notNull(),
+}, (table) => ({
+  expireIdx: index("idx_sessions_expire").on(table.expire),
+}));
+
+// Users table for Replit Auth
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().$defaultFn(() => sql`gen_random_uuid()`),
+  email: varchar("email", { length: 255 }).unique(),
+  firstName: varchar("first_name", { length: 255 }),
+  lastName: varchar("last_name", { length: 255 }),
+  profileImageUrl: varchar("profile_image_url", { length: 255 }),
+  createdAt: timestamp("created_at", { withTimezone: false }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: false }).notNull().defaultNow(),
+});
+
 export const chatSessions = pgTable("chat_sessions", {
   id: varchar("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   mbtiType: varchar("mbti_type", { length: 4 }),
@@ -24,6 +44,7 @@ export const chatSessions = pgTable("chat_sessions", {
   email: varchar("email", { length: 255 }),
   stripeCustomerId: varchar("stripe_customer_id", { length: 255 }),
   stripePaymentId: varchar("stripe_payment_id", { length: 255 }),
+  userId: varchar("user_id").references(() => users.id),
 });
 
 export const chatMessages = pgTable("chat_messages", {
@@ -34,8 +55,16 @@ export const chatMessages = pgTable("chat_messages", {
   timestamp: bigint("timestamp", { mode: "number" }).$defaultFn(() => Date.now()),
 });
 
-export const chatSessionsRelations = relations(chatSessions, ({ many }) => ({
+export const usersRelations = relations(users, ({ many }) => ({
+  chatSessions: many(chatSessions),
+}));
+
+export const chatSessionsRelations = relations(chatSessions, ({ many, one }) => ({
   messages: many(chatMessages),
+  user: one(users, {
+    fields: [chatSessions.userId],
+    references: [users.id],
+  }),
 }));
 
 export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
@@ -45,8 +74,12 @@ export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
   }),
 }));
 
+export type User = typeof users.$inferSelect;
+export type UpsertUser = typeof users.$inferInsert;
+
 export type ChatSession = typeof chatSessions.$inferSelect & {
   messages?: ChatMessage[];
+  user?: User;
 };
 export type InsertChatSession = typeof chatSessions.$inferInsert;
 
