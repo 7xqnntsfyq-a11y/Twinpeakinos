@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { sendMessageSchema } from "@shared/schema";
+import { sendMessageSchema, type MBTIType } from "@shared/schema";
 import { getSystemPrompt } from "./mbti-prompts";
 import OpenAI from "openai";
 
@@ -49,7 +49,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const messages = await storage.getMessages(sessionId);
-      const systemPrompt = getSystemPrompt(session?.mbtiType);
+      const systemPrompt = getSystemPrompt(session?.mbtiType as MBTIType | undefined);
 
       const chatMessages = [
         { role: "system" as const, content: systemPrompt },
