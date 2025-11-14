@@ -7,6 +7,18 @@ Twinpeakin_os is an AI-powered chat platform that adapts communication style bas
 **Current Status**: Phase 1 Complete - Branding, landing page, and terms acceptance implemented. Production-ready chat functionality with MBTI test and personalized AI responses.
 
 **Recent Updates** (November 14, 2025):
+- **Database Migration to PostgreSQL**:
+  - Migrated from in-memory storage (MemStorage) to PostgreSQL database (Neon)
+  - Implemented DatabaseStorage class using Drizzle ORM
+  - Created chat_sessions and chat_messages tables with proper relations
+  - Chat history now persists across server restarts
+  - All messages stored in database with cascade deletion
+  
+- **Chat Interface Styling Update**:
+  - Updated chat message bubbles to black backgrounds (`bg-black`)
+  - Changed message text to gold color (`text-yellow-500`)
+  - Applied consistently to user messages, assistant messages, and streaming messages
+  
 - **Phase 2 Navigation & UX Improvements**:
   - Implemented Shadcn sidebar navigation with client-side routing (Wouter Link)
   - Created 5 navigation pages: Chat, Profile, Memory, Research, Settings
